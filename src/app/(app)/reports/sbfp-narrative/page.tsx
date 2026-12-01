@@ -11,7 +11,6 @@ import {
   mapSbfpRowToReportView,
   reportCenterFilterOptions,
   reportCenterLabel,
-  rowHasDeliveryInMonth,
   rowMatchesReportCenterFilter,
   rowMatchesSbfpStatusFilter,
   buildSdoHierarchyStatusMap,
@@ -148,20 +147,20 @@ const IMPLEMENTATION_STATUS_COLORS: Record<SbfpProcurementStatus, string> = {
 }
 
 const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
-  'For Preparation':            { bg: '#fef3c7', color: '#92400e' },
-  'Ongoing':                    { bg: '#dbeafe', color: '#1e40af' },
-  'Ongoing Procurement':        { bg: '#dbeafe', color: '#1e40af' },
-  'Ongoing (For Award)':        { bg: '#bfdbfe', color: '#1e3a8a' },
-  'Awarded (For Delivery)':     { bg: '#ede9fe', color: '#5b21b6' },
+  'For Preparation': { bg: '#fef3c7', color: '#92400e' },
+  'Ongoing': { bg: '#dbeafe', color: '#1e40af' },
+  'Ongoing Procurement': { bg: '#dbeafe', color: '#1e40af' },
+  'Ongoing (For Award)': { bg: '#bfdbfe', color: '#1e3a8a' },
+  'Awarded (For Delivery)': { bg: '#ede9fe', color: '#5b21b6' },
   'Awarded (Ongoing Delivery)': { bg: '#e0e7ff', color: '#3730a3' },
-  'Completed':                  { bg: '#d1fae5', color: '#065f46' },
-  'Failed':                     { bg: '#fee2e2', color: '#991b1b' },
+  'Completed': { bg: '#d1fae5', color: '#065f46' },
+  'Failed': { bg: '#fee2e2', color: '#991b1b' },
 }
 
 export default function SbfpSpreadsheetReport() {
-  const [records, setRecords]               = useState<any[]>([])
-  const [loading, setLoading]               = useState(true)
-  const [year, setYear]                     = useState(String(schoolYearToDbYear(FALLBACK_SCHOOL_YEARS[0])))
+  const [records, setRecords] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [year, setYear] = useState(String(schoolYearToDbYear(FALLBACK_SCHOOL_YEARS[0])))
   const [schoolYearOptions, setSchoolYearOptions] = useState<string[]>([...FALLBACK_SCHOOL_YEARS])
   const initialDbYear = schoolYearToDbYear(FALLBACK_SCHOOL_YEARS[0])
   const initialDeliveredRange = defaultDeliveredPackRange(initialDbYear)
@@ -169,13 +168,13 @@ export default function SbfpSpreadsheetReport() {
   const [deliveredTo, setDeliveredTo] = useState(initialDeliveredRange.to)
   /** When false: list all SDOs; delivered column uses full SY (Aug 1 – today). */
   const [deliveredDateFilterEnabled, setDeliveredDateFilterEnabled] = useState(false)
-  const [filterRegion, setFilterRegion]     = useState('ALL')
-  const [filterCenter, setFilterCenter]     = useState('ALL')
-  const [filterStatus, setFilterStatus]     = useState('ALL')
+  const [filterRegion, setFilterRegion] = useState('ALL')
+  const [filterCenter, setFilterCenter] = useState('ALL')
+  const [filterStatus, setFilterStatus] = useState('ALL')
   const [includeExcluded, setIncludeExcluded] = useState(false)
-  const [filterMonth, setFilterMonth]       = useState('')
-  const [searchQuery, setSearchQuery]       = useState('')
-  const [activeTab, setActiveTab]           = useState<ReportTab>('master')
+  const [filterMonth, setFilterMonth] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activeTab, setActiveTab] = useState<ReportTab>('master')
   const [graphMode, setGraphMode] = useState(false)
   const [graphStatusMeasure, setGraphStatusMeasure] = useState<'sdoCount' | 'contractAmt' | 'undeliveredL'>('sdoCount')
   const [cdpMeasure, setCdpMeasure] = useState<'packs' | 'beneficiaries' | 'coops' | 'rawMilkLiters' | 'contractAmount'>('packs')
@@ -190,16 +189,16 @@ export default function SbfpSpreadsheetReport() {
   const [progressDocxExporting, setProgressDocxExporting] = useState(false)
 
   // Milk Procurement Status 'As Of' dropdown states
-  const [milkAsOfMonth, setMilkAsOfMonth]   = useState<string>('ALL')
-  const [milkAsOfYear, setMilkAsOfYear]     = useState<string>(String(new Date().getFullYear()))
+  const [milkAsOfMonth, setMilkAsOfMonth] = useState<string>('ALL')
+  const [milkAsOfYear, setMilkAsOfYear] = useState<string>(String(new Date().getFullYear()))
 
   // Monthly Cummulated tab states
-  const [mcFromMonth, setMcFromMonth]       = useState<number>(1)
-  const [mcToMonth, setMcToMonth]           = useState<number>(8)
+  const [mcFromMonth, setMcFromMonth] = useState<number>(1)
+  const [mcToMonth, setMcToMonth] = useState<number>(8)
   /** When set, center filter is locked to the encoder's assigned center. */
-  const [lockedCenter, setLockedCenter]     = useState<string | null>(null)
-  const [isSuperAdmin, setIsSuperAdmin]     = useState(false)
-  const [snapshots, setSnapshots]           = useState<SbfpStatusSnapshotRow[]>([])
+  const [lockedCenter, setLockedCenter] = useState<string | null>(null)
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false)
+  const [snapshots, setSnapshots] = useState<SbfpStatusSnapshotRow[]>([])
   const [snapshotsTableMissing, setSnapshotsTableMissing] = useState(false)
   const [snapshotBackfillOpen, setSnapshotBackfillOpen] = useState(false)
 
@@ -251,7 +250,7 @@ export default function SbfpSpreadsheetReport() {
     fetch('/api/sbfp/major-targets')
       .then(r => (r.ok ? r.json() : null))
       .then(j => { if (j?.targets) setMajorTargets(j.targets) })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   const liveMajor = useMemo(() => {
@@ -421,7 +420,7 @@ export default function SbfpSpreadsheetReport() {
               setSnapshots(json.snapshots || [])
               setSnapshotsTableMissing(Boolean(json.tableMissing))
             })
-            .catch(() => {})
+            .catch(() => { })
         }
       }
       setLoading(false)
@@ -486,7 +485,7 @@ export default function SbfpSpreadsheetReport() {
         setSnapshots(json.snapshots || [])
         setSnapshotsTableMissing(Boolean(json.tableMissing))
       })
-      .catch(() => {})
+      .catch(() => { })
     return () => {
       cancelled = true
     }
@@ -582,14 +581,14 @@ export default function SbfpSpreadsheetReport() {
     setProgressSupplementalLoading(true)
     setProgressSupplementalWarning(null)
     let auxQuery = supabase.from('sbfp_data')
-        .select('id,year,center,region,sdo,procurement_status,milk_type,amount,delivery_schedule,mode_of_procurement,pr_date_received,pr_number,ors_date,po_number,remarks')
-        .eq('year', dbYearNum)
-        .or(`milk_type.eq.${SBFP_PPMP_TYPE},milk_type.like.__PPMP_%,milk_type.eq.${SBFP_HIRING_TYPE}`)
-        .order('center')
+      .select('id,year,center,region,sdo,procurement_status,milk_type,amount,delivery_schedule,mode_of_procurement,pr_date_received,pr_number,ors_date,po_number,remarks')
+      .eq('year', dbYearNum)
+      .or(`milk_type.eq.${SBFP_PPMP_TYPE},milk_type.like.__PPMP_%,milk_type.eq.${SBFP_HIRING_TYPE}`)
+      .order('center')
     let financeQuery = supabase.from('sbfp_financial_accomplishment')
-        .select('center,allotment,obligation,disbursement')
-        .eq('year', dbYearNum)
-        .order('center')
+      .select('center,allotment,obligation,disbursement')
+      .eq('year', dbYearNum)
+      .order('center')
     if (lockedCenter) {
       const aliases = sbfpCenterAliases(lockedCenter)
       if (aliases.length === 1) {
@@ -670,6 +669,8 @@ export default function SbfpSpreadsheetReport() {
     return base
   }, [dbYearNum, deliveredDateFilterEnabled, deliveredFrom, normalizedDeliveredTo, filterMonth])
 
+  const isPeriodFiltered = deliveredDateFilterEnabled || Boolean(filterMonth)
+
   const completionCutoffIso = useMemo(
     () =>
       resolveCompletionCutoffIso({
@@ -721,19 +722,8 @@ export default function SbfpSpreadsheetReport() {
         if (!matchSdo && !matchCenter && !matchRegion && !matchPo && !matchPr) return false
       }
 
-      if (filterMonth) {
-        const month = parseInt(filterMonth, 10)
-        const dbYear = parseInt(year, 10)
-        if (
-          Number.isFinite(month) &&
-          Number.isFinite(dbYear) &&
-          !rowHasDeliveryInMonth(r as SbfpReportSourceRow, month, dbYear)
-        ) {
-          return false
-        }
-      }
       if (
-        deliveredDateFilterEnabled &&
+        isPeriodFiltered &&
         Number.isFinite(dbYearNum) &&
         rangeFrom &&
         rangeTo
@@ -752,10 +742,8 @@ export default function SbfpSpreadsheetReport() {
     filterRegion,
     filterCenter,
     searchQuery,
-    filterMonth,
-    year,
     includeExcluded,
-    deliveredDateFilterEnabled,
+    isPeriodFiltered,
     effectiveDeliveredRange,
     dbYearNum,
   ])
@@ -797,9 +785,10 @@ export default function SbfpSpreadsheetReport() {
         deliveredToIso: to,
         dbYear: dbY,
         completionCutoffIso,
+        useRemainingTargetForRange: isPeriodFiltered,
       }),
     )
-  }, [records, effectiveDeliveredRange, dbYearNum, completionCutoffIso])
+  }, [records, effectiveDeliveredRange, dbYearNum, completionCutoffIso, isPeriodFiltered])
 
   const getViewForSource = useCallback(
     (sourceId: string | undefined) => viewRows.find(v => v.source.id === sourceId),
@@ -811,6 +800,7 @@ export default function SbfpSpreadsheetReport() {
       const view = getViewForSource(r.id)
       return senateMetricsForRow(r, {
         packs_to_deliver: view?.packs_to_deliver ?? 0,
+        full_packs_to_deliver: view?.full_packs_to_deliver,
         delivered_packs: view?.delivered_packs ?? 0,
         contract_amount: view?.contract_amount ?? (Number(r.contract_amount) || 0),
       })
@@ -847,14 +837,14 @@ export default function SbfpSpreadsheetReport() {
     const uniqueSdoKeys = filteredRecords
       .map(r => uniqueSdoCountKey(r.sdo, r.center))
       .filter(Boolean)
-    
+
     const uniqueSdos = new Set(uniqueSdoKeys)
 
     // DEBUG: Always log to see what's being counted
     if (typeof window !== 'undefined' && uniqueSdos.size > 0) {
       console.log('🔍 SDO COUNT DEBUG:', uniqueSdos.size, '(expected 93)')
       console.log('All unique SDO keys:', Array.from(uniqueSdos).sort())
-      
+
       // Group by SDO to see duplicates
       const bySdo = new Map<string, string[]>()
       filteredRecords.forEach(r => {
@@ -869,7 +859,7 @@ export default function SbfpSpreadsheetReport() {
       if (multipleNames.length > 0) {
         console.log('SDOs with multiple name variations:', multipleNames)
       }
-      
+
       if (uniqueSdos.size !== 93) {
         console.warn(`⚠️ MISMATCH: Got ${uniqueSdos.size} SDOs instead of 93 (difference: ${uniqueSdos.size - 93})`)
       }
@@ -994,7 +984,7 @@ export default function SbfpSpreadsheetReport() {
           effProcStatus === 'Completed' ||
           (deliveryRate >= 100 &&
             (!completionCutoffIso || isRowCompletedOnOrBefore(r, completionCutoffIso, statusCutoffOpts.dbYear)))
-        
+
         return {
           id: String(r.id || `${r.sdo}-${r.region}`),
           sdoKey: uniqueSdoCountKey(r.sdo, r.center),
@@ -1060,7 +1050,7 @@ export default function SbfpSpreadsheetReport() {
       const status = effectiveSbfpRowStatus(r, statusCutoffOpts)
       const entry = buckets[status]
       Object.assign(entry, addSbfpSenateMetrics(entry, m))
-      
+
       // Count each unique SDO once in its whole-SDO hierarchy status bucket
       const sdoKey = uniqueSdoCountKey(r.sdo, r.center) || String(r.id || '')
       const assignedStatus =
@@ -1070,7 +1060,7 @@ export default function SbfpSpreadsheetReport() {
         sdoBucket.sdoKeys.add(sdoKey)
         sdoBucket.sdoCount++
       }
-      
+
       reasons.push({
         id: String(r.id || `${r.sdo}-${r.region}`),
         sdo: String(r.sdo || '—'),
@@ -1362,7 +1352,7 @@ export default function SbfpSpreadsheetReport() {
           deliveryDetailsRows.reduce((sum, r) => sum + r.amountPaid, 0),
           deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0) > 0
             ? ((deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0) /
-                deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0)) * 100).toFixed(1)
+              deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0)) * 100).toFixed(1)
             : '0.0',
           `${deliveryDetailsRows.filter(r => r.status === 'Completed').length} Completed / ${deliveryDetailsRows.filter(r => r.status === 'Ongoing').length} Ongoing`,
           '',
@@ -1500,10 +1490,10 @@ export default function SbfpSpreadsheetReport() {
             font: { bold: true, color: { rgb: '1E293B' }, sz: 10.5, name: 'Calibri' },
             fill: { patternType: 'solid', fgColor: { rgb: 'E2E8F0' } },
             border: {
-              top:    { style: 'thin',   color: { rgb: 'CBD5E1' } },
+              top: { style: 'thin', color: { rgb: 'CBD5E1' } },
               bottom: { style: 'medium', color: { rgb: '94A3B8' } },
-              left:   { style: 'thin',   color: { rgb: 'CBD5E1' } },
-              right:  { style: 'thin',   color: { rgb: 'CBD5E1' } },
+              left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              right: { style: 'thin', color: { rgb: 'CBD5E1' } },
             },
             alignment: {
               horizontal: getColAlign(C),
@@ -1527,10 +1517,10 @@ export default function SbfpSpreadsheetReport() {
             font: { bold: true, color: { rgb: totalFontColor }, sz: 10.5, name: 'Calibri' },
             fill: { patternType: 'solid', fgColor: { rgb: 'DBEAFE' } },
             border: {
-              top:    { style: 'medium', color: { rgb: '3B82F6' } },
+              top: { style: 'medium', color: { rgb: '3B82F6' } },
               bottom: { style: 'double', color: { rgb: '1E3A8A' } },
-              left:   { style: 'thin',   color: { rgb: '93C5FD' } },
-              right:  { style: 'thin',   color: { rgb: '93C5FD' } },
+              left: { style: 'thin', color: { rgb: '93C5FD' } },
+              right: { style: 'thin', color: { rgb: '93C5FD' } },
             },
             alignment: {
               horizontal: totalAlign,
@@ -1578,10 +1568,10 @@ export default function SbfpSpreadsheetReport() {
               fgColor: { rgb: isEvenData ? 'FFFFFF' : 'F8FAFC' },
             },
             border: {
-              top:    { style: 'thin', color: { rgb: 'CBD5E1' } },
+              top: { style: 'thin', color: { rgb: 'CBD5E1' } },
               bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-              left:   { style: 'thin', color: { rgb: 'CBD5E1' } },
-              right:  { style: 'thin', color: { rgb: 'CBD5E1' } },
+              left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              right: { style: 'thin', color: { rgb: 'CBD5E1' } },
             },
             alignment: {
               horizontal: align,
@@ -1682,7 +1672,7 @@ export default function SbfpSpreadsheetReport() {
         '', stats.totalAmount, '', '', '', '', '', '', stats.totalBeneficiaries,
         stats.totalContractAmt, '', '', stats.totalPacks, stats.totalDelivered, '',
       ])
-      colTypes = ['num','text','text','text','text','text','text','cur','text','text','text','text','text','text','num','cur','text','text','num','num','text']
+      colTypes = ['num', 'text', 'text', 'text', 'text', 'text', 'text', 'cur', 'text', 'text', 'text', 'text', 'text', 'text', 'num', 'cur', 'text', 'text', 'num', 'num', 'text']
 
     } else if (targetTab === 'monthly_cummulated') {
       sheetName = 'CDP Report'
@@ -1727,7 +1717,7 @@ export default function SbfpSpreadsheetReport() {
         Number(stats.pctDelivered.toFixed(1)),
         stats.totalContractAmt > 0 ? Number(((stats.totalPaid / stats.totalContractAmt) * 100).toFixed(1)) : 0,
       ])
-      colTypes = ['text','num','num','num','cur','dec','cur','dec','cur','pct','pct']
+      colTypes = ['text', 'num', 'num', 'num', 'cur', 'dec', 'cur', 'dec', 'cur', 'pct', 'pct']
 
     } else if (targetTab === 'senate_center') {
       sheetName = 'Center Distribution'
@@ -1748,7 +1738,7 @@ export default function SbfpSpreadsheetReport() {
         Number(stats.pctDelivered.toFixed(1)),
         stats.totalContractAmt > 0 ? Number(((stats.totalPaid / stats.totalContractAmt) * 100).toFixed(1)) : 0,
       ])
-      colTypes = ['text','num','num','num','cur','dec','cur','dec','cur','pct','pct']
+      colTypes = ['text', 'num', 'num', 'num', 'cur', 'dec', 'cur', 'dec', 'cur', 'pct', 'pct']
 
     } else if (targetTab === 'senate_delivery') {
       sheetName = 'Contract & Delivery'
@@ -1773,12 +1763,12 @@ export default function SbfpSpreadsheetReport() {
         deliveryDetailsRows.reduce((s, r) => s + r.amountPaid, 0),
         deliveryDetailsRows.reduce((s, r) => s + r.contractedVolumeLiters, 0) > 0
           ? Number(((deliveryDetailsRows.reduce((s, r) => s + r.volumeDelivered, 0) /
-              deliveryDetailsRows.reduce((s, r) => s + r.contractedVolumeLiters, 0)) * 100).toFixed(1))
+            deliveryDetailsRows.reduce((s, r) => s + r.contractedVolumeLiters, 0)) * 100).toFixed(1))
           : 0,
         `${deliveryDetailsRows.filter(r => r.status === 'Completed').length} Completed / ${deliveryDetailsRows.filter(r => r.status === 'Ongoing').length} Ongoing`,
         '',
       ])
-      colTypes = ['num','text','text','text','cur','dec','dec','cur','pct','text','text']
+      colTypes = ['num', 'text', 'text', 'text', 'cur', 'dec', 'dec', 'cur', 'pct', 'text', 'text']
     }
 
     return { sheetName, filename, headers, rows, colTypes }
@@ -1884,7 +1874,7 @@ export default function SbfpSpreadsheetReport() {
   }
   return (
     <div className="narrative-report" style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f8fafc', overflow: 'hidden' }}>
-      
+
       {/* ?? Filter Toolbar ?? */}
       <div className="no-print narrative-report-toolbar" style={{
         background: '#ffffff',
@@ -1897,7 +1887,7 @@ export default function SbfpSpreadsheetReport() {
       }}>
         {/* Top Controls Row */}
         <div className="narrative-report-main-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-          
+
           <div className="narrative-report-filter-fields" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div className="narrative-report-filter-field">
               <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>Year</div>
@@ -2076,7 +2066,7 @@ export default function SbfpSpreadsheetReport() {
 
         {/* Bottom Date Range & View Tabs Row */}
         <div className="narrative-report-secondary-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f1f5f9', paddingTop: '0.5rem' }}>
-          
+
           <div className="narrative-report-delivery-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
               <Filter size={13} /> Delivery Month:
@@ -2209,15 +2199,29 @@ export default function SbfpSpreadsheetReport() {
         </div>
 
         <div style={{ background: '#ffffff', padding: '0.625rem 1rem', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Packs to Deliver</div>
+          <div
+            style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}
+            title={
+              isPeriodFiltered
+                ? `Full contract target minus cumulative packs delivered before ${formatRangeLabel(effectiveDeliveredRange.from)}`
+                : 'Full contract packs to deliver'
+            }
+          >
+            Packs to Deliver
+          </div>
           <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#2563eb', marginTop: 2 }}>{stats.totalPacks.toLocaleString()}</div>
+          {isPeriodFiltered && (
+            <div style={{ fontSize: '0.68rem', color: '#64748b', marginTop: 2 }}>
+              Target entering {formatRangeLabel(effectiveDeliveredRange.from)}
+            </div>
+          )}
         </div>
 
         <div style={{ background: '#ffffff', padding: '0.625rem 1rem', borderRadius: 8, border: '1px solid #e2e8f0' }}>
           <div
             style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}
             title={
-              deliveredDateFilterEnabled
+              isPeriodFiltered
                 ? `${formatRangeLabel(effectiveDeliveredRange.from)} – ${formatRangeLabel(effectiveDeliveredRange.to)}`
                 : `Full SY: ${formatRangeLabel(effectiveDeliveredRange.from)} – ${formatRangeLabel(effectiveDeliveredRange.to)}`
             }
@@ -2228,6 +2232,11 @@ export default function SbfpSpreadsheetReport() {
             {stats.totalDelivered.toLocaleString()}
             <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#10b981', marginLeft: 6 }}>({stats.pctDelivered.toFixed(1)}%)</span>
           </div>
+          {isPeriodFiltered && (
+            <div style={{ fontSize: '0.68rem', color: '#64748b', marginTop: 2 }}>
+              {formatRangeLabel(effectiveDeliveredRange.from)} – {formatRangeLabel(effectiveDeliveredRange.to)}
+            </div>
+          )}
         </div>
 
         <div style={{ background: '#ffffff', padding: '0.625rem 1rem', borderRadius: 8, border: '1px solid #e2e8f0' }}>
@@ -2306,7 +2315,7 @@ export default function SbfpSpreadsheetReport() {
       )}
       {/* ?? Main Content Area ?? */}
       <div style={{ flex: 1, overflow: 'auto', padding: '1rem 1.5rem' }}>
-        
+
         {loading && (
           <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
             Loading SBFP monitoring dataset...
@@ -2318,7 +2327,7 @@ export default function SbfpSpreadsheetReport() {
             {/* VIEW 1: SDO Masterlist Spreadsheet Table */}
             {activeTab === 'master' && (
               <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                
+
                 <div className="print-only" style={{ display: 'none', padding: '1rem 1rem 0.5rem', textAlign: 'center' }}>
                   <h2 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
                     School-Based Feeding Program (SBFP) — Milk Procurement Monitoring Report
@@ -2433,7 +2442,7 @@ export default function SbfpSpreadsheetReport() {
                         )
                       })}
                     </tbody>
-                    
+
                     {/* Totals Summary Footer */}
                     {filteredRecords.length > 0 && (
                       <tfoot>
@@ -2482,444 +2491,444 @@ export default function SbfpSpreadsheetReport() {
 
             {activeTab === 'senate_perf' && (
               <SbfpReportGraphView key="senate_perf"
-                  enabled={graphMode}
-                  graphs={overallGraphs(stats)}
-                  scope={graphScope} >
-              <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', maxWidth: 920 }}>
-                <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                    1. Procurement and Delivery Performance
-                  </h3>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                    PCC milk component only — contracted vs actual. PM/CM = packs ÷ 5; SM = packs ÷ 5.5555555556. Paid = sum of payment entries.
+                enabled={graphMode}
+                graphs={overallGraphs(stats)}
+                scope={graphScope} >
+                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', maxWidth: 920 }}>
+                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                      1. Procurement and Delivery Performance
+                    </h3>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                      PCC milk component only — contracted vs actual. PM/CM = packs ÷ 5; SM = packs ÷ 5.5555555556. Paid = sum of payment entries.
+                    </div>
                   </div>
-                </div>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', fontFamily: 'Arial, sans-serif' }}>
-                  <thead>
-                    <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
-                      <th style={{ ...th, textAlign: 'left', width: '62%' }}>Metric</th>
-                      <th style={th}>Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ['Total value of milk contracts', fmtPeso(stats.totalContractAmt)],
-                      ['Total contracted volume', fmtL(stats.totalContractedL) + ' L'],
-                      ['Actual amount paid / disbursed', fmtPeso(stats.totalPaid)],
-                      ['Remaining to pay', fmtPeso(stats.totalRemainingPay)],
-                      ['Actual volume delivered', fmtL(stats.totalDeliveredL) + ' L'],
-                      ['Undelivered volume', fmtL(stats.totalUndeliveredL) + ' L'],
-                      ['Value of delivered milk (pro-rated contract)', fmtPeso(stats.totalValueDelivered)],
-                      ['Delivery / accomplishment rate', fmtPct(stats.pctDelivered)],
-                      ['Disbursement rate (paid ÷ contract)', fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)],
-                    ].map(([label, value], i) => (
-                      <tr key={label} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                        <td style={{ ...tdR, textAlign: 'left', fontWeight: 600 }}>{label}</td>
-                        <td style={{ ...tdR, fontWeight: 800 }}>{value}</td>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', fontFamily: 'Arial, sans-serif' }}>
+                    <thead>
+                      <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                        <th style={{ ...th, textAlign: 'left', width: '62%' }}>Metric</th>
+                        <th style={th}>Value</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {[
+                        ['Total value of milk contracts', fmtPeso(stats.totalContractAmt)],
+                        ['Total contracted volume', fmtL(stats.totalContractedL) + ' L'],
+                        ['Actual amount paid / disbursed', fmtPeso(stats.totalPaid)],
+                        ['Remaining to pay', fmtPeso(stats.totalRemainingPay)],
+                        ['Actual volume delivered', fmtL(stats.totalDeliveredL) + ' L'],
+                        ['Undelivered volume', fmtL(stats.totalUndeliveredL) + ' L'],
+                        ['Value of delivered milk (pro-rated contract)', fmtPeso(stats.totalValueDelivered)],
+                        ['Delivery / accomplishment rate', fmtPct(stats.pctDelivered)],
+                        ['Disbursement rate (paid ÷ contract)', fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)],
+                      ].map(([label, value], i) => (
+                        <tr key={label} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                          <td style={{ ...tdR, textAlign: 'left', fontWeight: 600 }}>{label}</td>
+                          <td style={{ ...tdR, fontWeight: 800 }}>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </SbfpReportGraphView>
             )}
 
             {activeTab === 'senate_status' && (
               <SbfpReportGraphView key="senate_status"
-                  enabled={graphMode}
-                  graphs={implementationGraphs(cooperativePayments, SBFP_PROCUREMENT_STATUSES.map(label => ({ label, ...tab2Buckets[label] })), graphStatusMeasure)}
-                  scope={graphScope}
-                  controls={<label>Implementation measure<select value={graphStatusMeasure} onChange={event => setGraphStatusMeasure(event.target.value as typeof graphStatusMeasure)}><option value="sdoCount">SDOs</option><option value="contractAmt">Contracted amount</option><option value="undeliveredL">Undelivered liters</option></select></label>}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <CooperativePaymentSummary summary={cooperativePayments} year={year} />
-                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                        2. Payment and Implementation Status
-                      </h3>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                        Same Status values as the SDO procurement dropdown.
+                enabled={graphMode}
+                graphs={implementationGraphs(cooperativePayments, SBFP_PROCUREMENT_STATUSES.map(label => ({ label, ...tab2Buckets[label] })), graphStatusMeasure)}
+                scope={graphScope}
+                controls={<label>Implementation measure<select value={graphStatusMeasure} onChange={event => setGraphStatusMeasure(event.target.value as typeof graphStatusMeasure)}><option value="sdoCount">SDOs</option><option value="contractAmt">Contracted amount</option><option value="undeliveredL">Undelivered liters</option></select></label>}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <CooperativePaymentSummary summary={cooperativePayments} year={year} />
+                  <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                          2. Payment and Implementation Status
+                        </h3>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                          Same Status values as the SDO procurement dropdown.
+                        </div>
+                      </div>
+                      <div className="no-print" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        {isTab2SnapshotEligible && (
+                          <span
+                            style={{
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              padding: '0.24rem 0.6rem',
+                              borderRadius: 999,
+                              color: tab2StatusSnapshot
+                                ? tab2StatusSnapshot.isExactDate
+                                  ? '#166534'
+                                  : '#0369a1'
+                                : '#92400e',
+                              background: tab2StatusSnapshot
+                                ? tab2StatusSnapshot.isExactDate
+                                  ? '#dcfce7'
+                                  : '#e0f2fe'
+                                : '#fef3c7',
+                            }}
+                          >
+                            {tab2StatusSnapshot
+                              ? tab2StatusSnapshot.isExactDate
+                                ? `SDO counts: Saved snapshot (${tab2StatusSnapshot.snapshotDate})`
+                                : `SDO counts: Snapshot from ${tab2StatusSnapshot.snapshotDate}`
+                              : 'SDO counts: Estimated (no saved snapshot)'}
+                          </span>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setSnapshotBackfillOpen(true)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '0.32rem 0.65rem',
+                              borderRadius: 6,
+                              border: '1px solid #cbd5e1',
+                              background: '#ffffff',
+                              color: '#1e3a8a',
+                              fontWeight: 700,
+                              fontSize: '0.76rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <History size={13} /> Backfill Snapshots
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <div className="no-print" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      {isTab2SnapshotEligible && (
-                        <span
-                          style={{
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            padding: '0.24rem 0.6rem',
-                            borderRadius: 999,
-                            color: tab2StatusSnapshot
-                              ? tab2StatusSnapshot.isExactDate
-                                ? '#166534'
-                                : '#0369a1'
-                              : '#92400e',
-                            background: tab2StatusSnapshot
-                              ? tab2StatusSnapshot.isExactDate
-                                ? '#dcfce7'
-                                : '#e0f2fe'
-                              : '#fef3c7',
-                          }}
-                        >
-                          {tab2StatusSnapshot
-                            ? tab2StatusSnapshot.isExactDate
-                              ? `SDO counts: Saved snapshot (${tab2StatusSnapshot.snapshotDate})`
-                              : `SDO counts: Snapshot from ${tab2StatusSnapshot.snapshotDate}`
-                            : 'SDO counts: Estimated (no saved snapshot)'}
-                        </span>
-                      )}
-                      {isSuperAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => setSnapshotBackfillOpen(true)}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            padding: '0.32rem 0.65rem',
-                            borderRadius: 6,
-                            border: '1px solid #cbd5e1',
-                            background: '#ffffff',
-                            color: '#1e3a8a',
-                            fontWeight: 700,
-                            fontSize: '0.76rem',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <History size={13} /> Backfill Snapshots
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
-                    <thead>
-                      <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
-                        <th style={{ ...th, textAlign: 'left' }}>Status</th>
-                        <th style={th}>SDOs</th>
-                        <th style={th}>Contracted value</th>
-                        <th style={th}>Amount paid</th>
-                        <th style={th}>Remaining to pay</th>
-                        <th style={th}>Contracted volume</th>
-                        <th style={th}>Delivered volume</th>
-                        <th style={th}>Undelivered volume</th>
-                        <th style={th}>Remaining contract value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {SBFP_PROCUREMENT_STATUSES.map((status, i) => {
-                        const b = tab2Buckets[status]
-                        const color = IMPLEMENTATION_STATUS_COLORS[status]
-                        return (
-                          <tr key={status} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                            <td style={{ ...tdR, textAlign: 'left', fontWeight: 800, color }}>{status}</td>
-                            <td style={{ ...tdR, fontWeight: 700 }}>{b.sdoCount}</td>
-                            <td style={tdR}>{fmtPeso(b.contractAmt)}</td>
-                            <td style={{ ...tdR, fontWeight: 700, color: '#15803d' }}>{fmtPeso(b.paidAmt)}</td>
-                            <td style={tdR}>{fmtPeso(b.remainingPay)}</td>
-                            <td style={tdR}>{fmtL(b.contractedL)} L</td>
-                            <td style={tdR}>{fmtL(b.deliveredL)} L</td>
-                            <td style={tdR}>{fmtL(b.undeliveredL)} L</td>
-                            <td style={tdR}>{fmtPeso(b.remainingContract)}</td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                    <tfoot>
-                      <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                        <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
-                        <td style={tdR}>{tab2TotalSdos}</td>
-                        <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                        <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                        <td style={tdR}>{fmtPeso(stats.totalRemainingPay)}</td>
-                        <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                        <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                        <td style={tdR}>{fmtL(stats.totalUndeliveredL)} L</td>
-                        <td style={tdR}>{fmtPeso(stats.totalRemainingContract)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-
-                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                      SDO list
-                    </h3>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                      Status is the same value encoded on each SDO row.
-                    </div>
-                  </div>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', fontFamily: 'Arial, sans-serif' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
                       <thead>
                         <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
-                          <th style={{ ...th, textAlign: 'left' }}>SDO</th>
-                          <th style={thC}>Region</th>
-                          <th style={{ ...th, textAlign: 'left' }}>Center</th>
                           <th style={{ ...th, textAlign: 'left' }}>Status</th>
-                          <th style={th}>Undelivered</th>
-                          <th style={th}>Remaining contract</th>
-                          <th style={{ ...th, textAlign: 'left' }}>Remarks</th>
+                          <th style={th}>SDOs</th>
+                          <th style={th}>Contracted value</th>
+                          <th style={th}>Amount paid</th>
+                          <th style={th}>Remaining to pay</th>
+                          <th style={th}>Contracted volume</th>
+                          <th style={th}>Delivered volume</th>
+                          <th style={th}>Undelivered volume</th>
+                          <th style={th}>Remaining contract value</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {SBFP_PROCUREMENT_STATUSES.flatMap(status => {
+                        {SBFP_PROCUREMENT_STATUSES.map((status, i) => {
+                          const b = tab2Buckets[status]
                           const color = IMPLEMENTATION_STATUS_COLORS[status]
-                          const rows = implSummary.reasons.filter(r => r.status === status)
-                          if (rows.length === 0) {
-                            return [(
-                              <tr key={`${status}-empty`}>
-                                <td colSpan={3} style={{ ...tdR, textAlign: 'left', color: '#94a3b8' }}>—</td>
-                                <td style={{ ...tdR, textAlign: 'left', fontWeight: 800, color }}>{status}</td>
-                                <td colSpan={3} style={{ ...tdR, textAlign: 'left', color: '#94a3b8' }}>
-                                  No SDOs with this status
-                                </td>
-                              </tr>
-                            )]
-                          }
-                          return rows.map((row, i) => (
-                            <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                              <td style={{ ...tdR, textAlign: 'left', fontWeight: 700 }}>{row.sdo}</td>
-                              <td style={tdC}>{row.region}</td>
-                              <td style={{ ...tdR, textAlign: 'left' }}>{row.center}</td>
-                              <td style={{ ...tdR, textAlign: 'left', fontWeight: 700, color }}>{row.status}</td>
-                              <td style={tdR}>{fmtL(row.undeliveredL)} L</td>
-                              <td style={tdR}>{fmtPeso(row.remainingContract)}</td>
-                              <td style={{ ...tdR, textAlign: 'left', color: row.remarks ? '#334155' : '#94a3b8' }}>
-                                {row.remarks || '—'}
-                              </td>
+                          return (
+                            <tr key={status} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                              <td style={{ ...tdR, textAlign: 'left', fontWeight: 800, color }}>{status}</td>
+                              <td style={{ ...tdR, fontWeight: 700 }}>{b.sdoCount}</td>
+                              <td style={tdR}>{fmtPeso(b.contractAmt)}</td>
+                              <td style={{ ...tdR, fontWeight: 700, color: '#15803d' }}>{fmtPeso(b.paidAmt)}</td>
+                              <td style={tdR}>{fmtPeso(b.remainingPay)}</td>
+                              <td style={tdR}>{fmtL(b.contractedL)} L</td>
+                              <td style={tdR}>{fmtL(b.deliveredL)} L</td>
+                              <td style={tdR}>{fmtL(b.undeliveredL)} L</td>
+                              <td style={tdR}>{fmtPeso(b.remainingContract)}</td>
                             </tr>
-                          ))
+                          )
                         })}
                       </tbody>
+                      <tfoot>
+                        <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                          <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
+                          <td style={tdR}>{tab2TotalSdos}</td>
+                          <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
+                          <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
+                          <td style={tdR}>{fmtPeso(stats.totalRemainingPay)}</td>
+                          <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
+                          <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
+                          <td style={tdR}>{fmtL(stats.totalUndeliveredL)} L</td>
+                          <td style={tdR}>{fmtPeso(stats.totalRemainingContract)}</td>
+                        </tr>
+                      </tfoot>
                     </table>
                   </div>
+
+                  <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                      <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                        SDO list
+                      </h3>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                        Status is the same value encoded on each SDO row.
+                      </div>
+                    </div>
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', fontFamily: 'Arial, sans-serif' }}>
+                        <thead>
+                          <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                            <th style={{ ...th, textAlign: 'left' }}>SDO</th>
+                            <th style={thC}>Region</th>
+                            <th style={{ ...th, textAlign: 'left' }}>Center</th>
+                            <th style={{ ...th, textAlign: 'left' }}>Status</th>
+                            <th style={th}>Undelivered</th>
+                            <th style={th}>Remaining contract</th>
+                            <th style={{ ...th, textAlign: 'left' }}>Remarks</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {SBFP_PROCUREMENT_STATUSES.flatMap(status => {
+                            const color = IMPLEMENTATION_STATUS_COLORS[status]
+                            const rows = implSummary.reasons.filter(r => r.status === status)
+                            if (rows.length === 0) {
+                              return [(
+                                <tr key={`${status}-empty`}>
+                                  <td colSpan={3} style={{ ...tdR, textAlign: 'left', color: '#94a3b8' }}>—</td>
+                                  <td style={{ ...tdR, textAlign: 'left', fontWeight: 800, color }}>{status}</td>
+                                  <td colSpan={3} style={{ ...tdR, textAlign: 'left', color: '#94a3b8' }}>
+                                    No SDOs with this status
+                                  </td>
+                                </tr>
+                              )]
+                            }
+                            return rows.map((row, i) => (
+                              <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                                <td style={{ ...tdR, textAlign: 'left', fontWeight: 700 }}>{row.sdo}</td>
+                                <td style={tdC}>{row.region}</td>
+                                <td style={{ ...tdR, textAlign: 'left' }}>{row.center}</td>
+                                <td style={{ ...tdR, textAlign: 'left', fontWeight: 700, color }}>{row.status}</td>
+                                <td style={tdR}>{fmtL(row.undeliveredL)} L</td>
+                                <td style={tdR}>{fmtPeso(row.remainingContract)}</td>
+                                <td style={{ ...tdR, textAlign: 'left', color: row.remarks ? '#334155' : '#94a3b8' }}>
+                                  {row.remarks || '—'}
+                                </td>
+                              </tr>
+                            ))
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </div>
               </SbfpReportGraphView>
             )}
 
             {activeTab === 'senate_region' && (
               <SbfpReportGraphView key="senate_region"
-                  enabled={graphMode}
-                  graphs={distributionGraphs(regionalSummary.map(row => ({ ...row, label: row.region })), 'region')}
-                  scope={graphScope} >
-              <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                    3. Regional Distribution
-                  </h3>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                    Contracted vs actual per region. Volume: PM/CM packs ÷ 5; SM packs ÷ 5.5555555556. Delivered packs follow the delivered date range (same as the Delivered Packs card). Delivery % uses packs; disbursement % uses payments ÷ contract.
+                enabled={graphMode}
+                graphs={distributionGraphs(regionalSummary.map(row => ({ ...row, label: row.region })), 'region')}
+                scope={graphScope} >
+                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                      3. Regional Distribution
+                    </h3>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                      Contracted vs actual per region. Volume: PM/CM packs ÷ 5; SM packs ÷ 5.5555555556. Delivered packs follow the delivered date range (same as the Delivered Packs card). Delivery % uses packs; disbursement % uses payments ÷ contract.
+                    </div>
+                  </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
+                      <thead>
+                        <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                          <th style={thC}>Region</th>
+                          <th style={th}>SDOs</th>
+                          <th style={th}>Beneficiaries</th>
+                          <th style={th}>Delivered packs</th>
+                          <th style={th}>Contracted value</th>
+                          <th style={th}>Contracted volume</th>
+                          <th style={th}>Amount paid</th>
+                          <th style={th}>Delivered volume</th>
+                          <th style={th}>Value delivered</th>
+                          <th style={th}>Delivery %</th>
+                          <th style={th}>Disbursement %</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {regionalSummary.map((reg, i) => (
+                          <tr key={reg.region} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                            <td style={{ ...tdC, fontWeight: 800 }}>{reg.region}</td>
+                            <td style={tdR}>{reg.sdoCount}</td>
+                            <td style={tdR}>{reg.beneficiaries.toLocaleString()}</td>
+                            <td style={tdR}>{reg.deliveredPacks.toLocaleString()}</td>
+                            <td style={tdR}>{fmtPeso(reg.contractAmt)}</td>
+                            <td style={tdR}>{fmtL(reg.contractedL)} L</td>
+                            <td style={tdR}>{fmtPeso(reg.paidAmt)}</td>
+                            <td style={tdR}>{fmtL(reg.deliveredL)} L</td>
+                            <td style={tdR}>{fmtPeso(reg.valueDelivered)}</td>
+                            <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(reg.pctDelivered)}</td>
+                            <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(reg.pctDisbursed)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                          <td style={tdC}>TOTAL</td>
+                          <td style={tdR}>{stats.count}</td>
+                          <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
+                          <td style={tdR}>{stats.totalDelivered.toLocaleString()}</td>
+                          <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
+                          <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
+                          <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
+                          <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
+                          <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
+                          <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
+                          <td style={tdR}>
+                            {fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                 </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
-                    <thead>
-                      <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
-                        <th style={thC}>Region</th>
-                        <th style={th}>SDOs</th>
-                        <th style={th}>Beneficiaries</th>
-                        <th style={th}>Delivered packs</th>
-                        <th style={th}>Contracted value</th>
-                        <th style={th}>Contracted volume</th>
-                        <th style={th}>Amount paid</th>
-                        <th style={th}>Delivered volume</th>
-                        <th style={th}>Value delivered</th>
-                        <th style={th}>Delivery %</th>
-                        <th style={th}>Disbursement %</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {regionalSummary.map((reg, i) => (
-                        <tr key={reg.region} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                          <td style={{ ...tdC, fontWeight: 800 }}>{reg.region}</td>
-                          <td style={tdR}>{reg.sdoCount}</td>
-                          <td style={tdR}>{reg.beneficiaries.toLocaleString()}</td>
-                          <td style={tdR}>{reg.deliveredPacks.toLocaleString()}</td>
-                          <td style={tdR}>{fmtPeso(reg.contractAmt)}</td>
-                          <td style={tdR}>{fmtL(reg.contractedL)} L</td>
-                          <td style={tdR}>{fmtPeso(reg.paidAmt)}</td>
-                          <td style={tdR}>{fmtL(reg.deliveredL)} L</td>
-                          <td style={tdR}>{fmtPeso(reg.valueDelivered)}</td>
-                          <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(reg.pctDelivered)}</td>
-                          <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(reg.pctDisbursed)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                        <td style={tdC}>TOTAL</td>
-                        <td style={tdR}>{stats.count}</td>
-                        <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
-                        <td style={tdR}>{stats.totalDelivered.toLocaleString()}</td>
-                        <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                        <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                        <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                        <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                        <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
-                        <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
-                        <td style={tdR}>
-                          {fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
               </SbfpReportGraphView>
             )}
 
             {activeTab === 'senate_center' && (
               <SbfpReportGraphView key="senate_center"
-                  enabled={graphMode}
-                  graphs={distributionGraphs(centerSummary.map(row => ({ ...row, label: row.center })), 'center')}
-                  scope={graphScope} >
-              <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                    4. Center Distribution
-                  </h3>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                    Same columns as Regional Distribution, grouped by PCC center. Use Export as CSV for Excel.
+                enabled={graphMode}
+                graphs={distributionGraphs(centerSummary.map(row => ({ ...row, label: row.center })), 'center')}
+                scope={graphScope} >
+                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                      4. Center Distribution
+                    </h3>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                      Same columns as Regional Distribution, grouped by PCC center. Use Export as CSV for Excel.
+                    </div>
+                  </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
+                      <thead>
+                        <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                          <th style={{ ...th, textAlign: 'left' }}>Center</th>
+                          <th style={th}>SDOs</th>
+                          <th style={th}>Beneficiaries</th>
+                          <th style={th}>Delivered packs</th>
+                          <th style={th}>Contracted value</th>
+                          <th style={th}>Contracted volume</th>
+                          <th style={th}>Amount paid</th>
+                          <th style={th}>Delivered volume</th>
+                          <th style={th}>Value delivered</th>
+                          <th style={th}>Delivery %</th>
+                          <th style={th}>Disbursement %</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {centerSummary.map((c, i) => (
+                          <tr key={c.center} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                            <td style={{ ...tdR, textAlign: 'left', fontWeight: 800 }}>{c.center}</td>
+                            <td style={tdR}>{c.sdoCount}</td>
+                            <td style={tdR}>{c.beneficiaries.toLocaleString()}</td>
+                            <td style={tdR}>{c.deliveredPacks.toLocaleString()}</td>
+                            <td style={tdR}>{fmtPeso(c.contractAmt)}</td>
+                            <td style={tdR}>{fmtL(c.contractedL)} L</td>
+                            <td style={tdR}>{fmtPeso(c.paidAmt)}</td>
+                            <td style={tdR}>{fmtL(c.deliveredL)} L</td>
+                            <td style={tdR}>{fmtPeso(c.valueDelivered)}</td>
+                            <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(c.pctDelivered)}</td>
+                            <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(c.pctDisbursed)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                          <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
+                          <td style={tdR}>{stats.count}</td>
+                          <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
+                          <td style={tdR}>{stats.totalDelivered.toLocaleString()}</td>
+                          <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
+                          <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
+                          <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
+                          <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
+                          <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
+                          <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
+                          <td style={tdR}>
+                            {fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                 </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
-                    <thead>
-                      <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
-                        <th style={{ ...th, textAlign: 'left' }}>Center</th>
-                        <th style={th}>SDOs</th>
-                        <th style={th}>Beneficiaries</th>
-                        <th style={th}>Delivered packs</th>
-                        <th style={th}>Contracted value</th>
-                        <th style={th}>Contracted volume</th>
-                        <th style={th}>Amount paid</th>
-                        <th style={th}>Delivered volume</th>
-                        <th style={th}>Value delivered</th>
-                        <th style={th}>Delivery %</th>
-                        <th style={th}>Disbursement %</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {centerSummary.map((c, i) => (
-                        <tr key={c.center} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                          <td style={{ ...tdR, textAlign: 'left', fontWeight: 800 }}>{c.center}</td>
-                          <td style={tdR}>{c.sdoCount}</td>
-                          <td style={tdR}>{c.beneficiaries.toLocaleString()}</td>
-                          <td style={tdR}>{c.deliveredPacks.toLocaleString()}</td>
-                          <td style={tdR}>{fmtPeso(c.contractAmt)}</td>
-                          <td style={tdR}>{fmtL(c.contractedL)} L</td>
-                          <td style={tdR}>{fmtPeso(c.paidAmt)}</td>
-                          <td style={tdR}>{fmtL(c.deliveredL)} L</td>
-                          <td style={tdR}>{fmtPeso(c.valueDelivered)}</td>
-                          <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(c.pctDelivered)}</td>
-                          <td style={{ ...tdR, fontWeight: 700 }}>{fmtPct(c.pctDisbursed)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                        <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
-                        <td style={tdR}>{stats.count}</td>
-                        <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
-                        <td style={tdR}>{stats.totalDelivered.toLocaleString()}</td>
-                        <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                        <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                        <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                        <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                        <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
-                        <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
-                        <td style={tdR}>
-                          {fmtPct(stats.totalContractAmt > 0 ? (stats.totalPaid / stats.totalContractAmt) * 100 : 0)}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
               </SbfpReportGraphView>
             )}
 
             {activeTab === 'senate_delivery' && (
               <SbfpReportGraphView key="senate_delivery"
-                  enabled={graphMode}
-                  graphs={contractGraphs(deliveryDetailsRows)}
-                  scope={graphScope} >
-              <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                    5. Contract & Delivery Details
-                  </h3>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                    Contract value, volume, delivery progress, and payment status per SDO
+                enabled={graphMode}
+                graphs={contractGraphs(deliveryDetailsRows)}
+                scope={graphScope} >
+                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                      5. Contract & Delivery Details
+                    </h3>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                      Contract value, volume, delivery progress, and payment status per SDO
+                    </div>
+                  </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', minWidth: 1200, borderCollapse: 'collapse', fontSize: '0.75rem', fontFamily: 'Arial, sans-serif' }}>
+                      <thead>
+                        <tr style={{ background: '#1e293b', color: '#fff' }}>
+                          <th style={{ ...thC, color: '#fff', borderColor: '#334155' }}>No.</th>
+                          <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>SDO</th>
+                          <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Region</th>
+                          <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Center</th>
+                          <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Contract Value</th>
+                          <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Contracted Volume (L)</th>
+                          <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Volume Delivered (L)</th>
+                          <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Amount Paid</th>
+                          <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Delivery Rate %</th>
+                          <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Status</th>
+                          <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Procurement Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {deliveryDetailsRows.map((row, i) => (
+                          <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                            {row.sdoSpan > 0 ? (
+                              <td style={{ ...tdC, fontWeight: 800, verticalAlign: 'middle' }} rowSpan={row.sdoSpan}>{row.number}</td>
+                            ) : null}
+                            <td style={{ ...tdR, textAlign: 'left', fontWeight: 700 }}>{row.sdo}</td>
+                            <td style={{ ...tdR, textAlign: 'left' }}>{row.region}</td>
+                            <td style={{ ...tdR, textAlign: 'left' }}>{row.center}</td>
+                            <td style={tdR}>{fmtPeso(row.contractValue)}</td>
+                            <td style={tdR}>{fmtL(row.contractedVolumeLiters)}</td>
+                            <td style={tdR}>{fmtL(row.volumeDelivered)}</td>
+                            <td style={tdR}>{fmtPeso(row.amountPaid)}</td>
+                            <td style={tdR}>{fmtPct(row.deliveryRate)}</td>
+                            <td style={{ ...tdR, textAlign: 'left', fontWeight: 600, color: row.status === 'Completed' ? '#15803d' : '#ea580c' }}>
+                              {row.status}
+                            </td>
+                            <td style={{ ...tdR, textAlign: 'left' }}>{row.procurementStatus}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                          <td style={tdC} colSpan={2}>TOTAL</td>
+                          <td style={tdC} colSpan={2}>
+                            {deliveryDetailsRows.filter(r => r.sdoSpan > 0).length} SDOs / {deliveryDetailsRows.length} rows
+                          </td>
+                          <td style={tdR}>{fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.contractValue, 0))}</td>
+                          <td style={tdR}>{fmtL(deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0))}</td>
+                          <td style={tdR}>{fmtL(deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0))}</td>
+                          <td style={tdR}>{fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.amountPaid, 0))}</td>
+                          <td style={tdR}>
+                            {fmtPct(
+                              deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0) > 0
+                                ? (deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0) /
+                                  deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0)) * 100
+                                : 0
+                            )}
+                          </td>
+                          <td style={tdC} colSpan={2}>
+                            {deliveryDetailsRows.filter(r => r.status === 'Completed').length} Completed / {deliveryDetailsRows.filter(r => r.status === 'Ongoing').length} Ongoing
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                 </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', minWidth: 1200, borderCollapse: 'collapse', fontSize: '0.75rem', fontFamily: 'Arial, sans-serif' }}>
-                    <thead>
-                      <tr style={{ background: '#1e293b', color: '#fff' }}>
-                        <th style={{ ...thC, color: '#fff', borderColor: '#334155' }}>No.</th>
-                        <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>SDO</th>
-                        <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Region</th>
-                        <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Center</th>
-                        <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Contract Value</th>
-                        <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Contracted Volume (L)</th>
-                        <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Volume Delivered (L)</th>
-                        <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Amount Paid</th>
-                        <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Delivery Rate %</th>
-                        <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Status</th>
-                        <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>Procurement Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {deliveryDetailsRows.map((row, i) => (
-                        <tr key={row.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                          {row.sdoSpan > 0 ? (
-                            <td style={{ ...tdC, fontWeight: 800, verticalAlign: 'middle' }} rowSpan={row.sdoSpan}>{row.number}</td>
-                          ) : null}
-                          <td style={{ ...tdR, textAlign: 'left', fontWeight: 700 }}>{row.sdo}</td>
-                          <td style={{ ...tdR, textAlign: 'left' }}>{row.region}</td>
-                          <td style={{ ...tdR, textAlign: 'left' }}>{row.center}</td>
-                          <td style={tdR}>{fmtPeso(row.contractValue)}</td>
-                          <td style={tdR}>{fmtL(row.contractedVolumeLiters)}</td>
-                          <td style={tdR}>{fmtL(row.volumeDelivered)}</td>
-                          <td style={tdR}>{fmtPeso(row.amountPaid)}</td>
-                          <td style={tdR}>{fmtPct(row.deliveryRate)}</td>
-                          <td style={{ ...tdR, textAlign: 'left', fontWeight: 600, color: row.status === 'Completed' ? '#15803d' : '#ea580c' }}>
-                            {row.status}
-                          </td>
-                          <td style={{ ...tdR, textAlign: 'left' }}>{row.procurementStatus}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                        <td style={tdC} colSpan={2}>TOTAL</td>
-                        <td style={tdC} colSpan={2}>
-                          {deliveryDetailsRows.filter(r => r.sdoSpan > 0).length} SDOs / {deliveryDetailsRows.length} rows
-                        </td>
-                        <td style={tdR}>{fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.contractValue, 0))}</td>
-                        <td style={tdR}>{fmtL(deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0))}</td>
-                        <td style={tdR}>{fmtL(deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0))}</td>
-                        <td style={tdR}>{fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.amountPaid, 0))}</td>
-                        <td style={tdR}>
-                          {fmtPct(
-                            deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0) > 0
-                              ? (deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0) /
-                                  deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0)) * 100
-                              : 0
-                          )}
-                        </td>
-                        <td style={tdC} colSpan={2}>
-                          {deliveryDetailsRows.filter(r => r.status === 'Completed').length} Completed / {deliveryDetailsRows.filter(r => r.status === 'Ongoing').length} Ongoing
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
               </SbfpReportGraphView>
             )}
 
@@ -2936,7 +2945,7 @@ export default function SbfpSpreadsheetReport() {
               const defaultAsOfLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
               const cellBorder = '1px solid #cbd5e1'
               const hdrBorder = '1px solid #334155'
-              
+
               const monthOpts = [
                 { val: 'ALL', label: 'All Months' },
                 { val: '1', label: 'January' },
@@ -2957,118 +2966,120 @@ export default function SbfpSpreadsheetReport() {
               return (
                 <SbfpReportGraphView key="milk_procurement"
                   enabled={graphMode}
-                  graphs={milkGraphs(milkRows, { year: Number(year),
+                  graphs={milkGraphs(milkRows, {
+                    year: Number(year),
                     from: milkAsOfMonth === 'ALL' ? effectiveDeliveredRange.from : `${year}-08-01`,
-                    to: milkAsOfMonth === 'ALL' ? effectiveDeliveredRange.to : new Date(Date.UTC(Number(milkAsOfYear), Number(milkAsOfMonth), 0)).toISOString().slice(0, 10) })}
+                    to: milkAsOfMonth === 'ALL' ? effectiveDeliveredRange.to : new Date(Date.UTC(Number(milkAsOfYear), Number(milkAsOfMonth), 0)).toISOString().slice(0, 10)
+                  })}
                   scope={`${graphScope} | Tab 6 cutoff: ${milkAsOfMonth === 'ALL' ? 'all saved deliveries' : `${milkAsOfYear}-${milkAsOfMonth}`}. Monthly maps use their stored data year; no next-year months are inferred.`}
                   controls={<> <label>Delivered as of<select value={milkAsOfMonth} onChange={event => setMilkAsOfMonth(event.target.value)}>{monthOpts.map(option => <option key={option.val} value={option.val}>{option.label}</option>)}</select></label>{milkAsOfMonth !== "ALL" && <label>Cutoff year<select value={milkAsOfYear} onChange={event => setMilkAsOfYear(event.target.value)}>{yearOpts.map(value => <option key={value}>{value}</option>)}</select></label>}</>}>
-                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                  <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                    <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                      Table 1. Milk Procurement Status
-                    </h3>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                      Per-SDO delivery schedule, packs contracted, packs delivered, and remaining balance. Totals include known values only. {milkRows.filter(row => row.packsToDeliver == null || row.deliveredPacks == null).length} contract(s) have unavailable pack values.
+                  <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                      <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                        Table 1. Milk Procurement Status
+                      </h3>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                        Per-SDO delivery schedule, packs contracted, packs delivered, and remaining balance. Totals include known values only. {milkRows.filter(row => row.packsToDeliver == null || row.deliveredPacks == null).length} contract(s) have unavailable pack values.
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
-                      <thead>
-                        <tr style={{ background: '#1e293b', color: '#fff' }}>
-                          <th style={{ border: hdrBorder, padding: '8px 8px', textAlign: 'center', fontWeight: 700, width: 45 }}>#</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, width: 70, whiteSpace: 'nowrap' }}>Region</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'left', fontWeight: 700, minWidth: 160 }}>SDO</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, minWidth: 160 }}>Procurement Status</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 145 }}>No. of Milk Packs to be Delivered</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, minWidth: 185 }}>Expected Schedule of Delivery</th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 165 }}>
-                            <div style={{ marginBottom: 4 }}>No. of Milk Packs Delivered</div>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, fontWeight: 400 }}>
-                              <span>as of</span>
-                              <select 
-                                value={milkAsOfMonth} 
-                                onChange={e => setMilkAsOfMonth(e.target.value)}
-                                style={{ background: 'transparent', color: '#fff', border: '1px solid #475569', borderRadius: 4, padding: '2px 4px', fontSize: '0.75rem', outline: 'none', cursor: 'pointer' }}
-                              >
-                                {monthOpts.map(o => <option key={o.val} value={o.val} style={{ color: '#000' }}>{o.label}</option>)}
-                              </select>
-                              {milkAsOfMonth !== 'ALL' && (
-                                <select 
-                                  value={milkAsOfYear} 
-                                  onChange={e => setMilkAsOfYear(e.target.value)}
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', fontFamily: 'Arial, sans-serif' }}>
+                        <thead>
+                          <tr style={{ background: '#1e293b', color: '#fff' }}>
+                            <th style={{ border: hdrBorder, padding: '8px 8px', textAlign: 'center', fontWeight: 700, width: 45 }}>#</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, width: 70, whiteSpace: 'nowrap' }}>Region</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'left', fontWeight: 700, minWidth: 160 }}>SDO</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, minWidth: 160 }}>Procurement Status</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 145 }}>No. of Milk Packs to be Delivered</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'center', fontWeight: 700, minWidth: 185 }}>Expected Schedule of Delivery</th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 165 }}>
+                              <div style={{ marginBottom: 4 }}>No. of Milk Packs Delivered</div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, fontWeight: 400 }}>
+                                <span>as of</span>
+                                <select
+                                  value={milkAsOfMonth}
+                                  onChange={e => setMilkAsOfMonth(e.target.value)}
                                   style={{ background: 'transparent', color: '#fff', border: '1px solid #475569', borderRadius: 4, padding: '2px 4px', fontSize: '0.75rem', outline: 'none', cursor: 'pointer' }}
                                 >
-                                  {yearOpts.map(y => <option key={y} value={y} style={{ color: '#000' }}>{y}</option>)}
+                                  {monthOpts.map(o => <option key={o.val} value={o.val} style={{ color: '#000' }}>{o.label}</option>)}
                                 </select>
-                              )}
-                            </div>
-                          </th>
-                          <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 110 }}>Balance</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {milkRows.map(({ meta, r, status, packLabel, schedule, deliveredPacks, balance }, i) => {
-                          const statusBadge = STATUS_BADGE[status] ?? STATUS_BADGE['For Preparation']
-                          const rowBg = i % 2 === 0 ? '#fff' : '#f8fafc'
-                          const isFirst = meta.rowSpan > 0
-                          const span = isFirst ? meta.rowSpan : 0
-                          return (
-                            <tr key={String(r.id ?? i)} style={{ background: rowBg }}>
-                              {/* # — only this cell is merged across all rows of the same SDO group */}
-                              {isFirst && (
-                                <td
-                                  rowSpan={span}
-                                  style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center', fontWeight: 800, verticalAlign: 'middle', background: '#f8fafc', color: '#1e293b' }}
-                                >
-                                  {meta.number}
+                                {milkAsOfMonth !== 'ALL' && (
+                                  <select
+                                    value={milkAsOfYear}
+                                    onChange={e => setMilkAsOfYear(e.target.value)}
+                                    style={{ background: 'transparent', color: '#fff', border: '1px solid #475569', borderRadius: 4, padding: '2px 4px', fontSize: '0.75rem', outline: 'none', cursor: 'pointer' }}
+                                  >
+                                    {yearOpts.map(y => <option key={y} value={y} style={{ color: '#000' }}>{y}</option>)}
+                                  </select>
+                                )}
+                              </div>
+                            </th>
+                            <th style={{ border: hdrBorder, padding: '8px 10px', textAlign: 'right', fontWeight: 700, minWidth: 110 }}>Balance</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {milkRows.map(({ meta, r, status, packLabel, schedule, deliveredPacks, balance }, i) => {
+                            const statusBadge = STATUS_BADGE[status] ?? STATUS_BADGE['For Preparation']
+                            const rowBg = i % 2 === 0 ? '#fff' : '#f8fafc'
+                            const isFirst = meta.rowSpan > 0
+                            const span = isFirst ? meta.rowSpan : 0
+                            return (
+                              <tr key={String(r.id ?? i)} style={{ background: rowBg }}>
+                                {/* # — only this cell is merged across all rows of the same SDO group */}
+                                {isFirst && (
+                                  <td
+                                    rowSpan={span}
+                                    style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center', fontWeight: 800, verticalAlign: 'middle', background: '#f8fafc', color: '#1e293b' }}
+                                  >
+                                    {meta.number}
+                                  </td>
+                                )}
+                                {/* Region — one cell per row (not merged), matching SDO Masterlist */}
+                                <td style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center', fontWeight: 700, color: '#1e293b' }}>
+                                  {r.region || '—'}
                                 </td>
-                              )}
-                              {/* Region — one cell per row (not merged), matching SDO Masterlist */}
-                              <td style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center', fontWeight: 700, color: '#1e293b' }}>
-                                {r.region || '—'}
-                              </td>
-                              {/* SDO name — one cell per row (not merged), matching SDO Masterlist */}
-                              <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#1e293b' }}>
-                                {r.sdo || '—'}
-                              </td>
-                              {/* Per-row columns */}
-                              <td style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center' }}>
-                                <span style={{
-                                  display: 'inline-block', padding: '2px 8px', borderRadius: 12,
-                                  fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
-                                  background: statusBadge.bg, color: statusBadge.color,
-                                }}>
-                                  {status}
-                                </span>
-                              </td>
-                              <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', color: '#1e40af', fontWeight: 600 }}>
-                                {packLabel}
-                              </td>
-                              <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'center', color: '#475569' }}>
-                                {schedule || '—'}
-                              </td>
-                              <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', color: '#047857', fontWeight: 600 }}>
-                                {deliveredPacks == null ? 'Unavailable' : deliveredPacks.toLocaleString()}
-                              </td>
-                              <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: balance != null && balance > 0 ? '#b45309' : '#15803d' }}>
-                                {balance == null ? 'Unavailable' : balance.toLocaleString()}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                      <tfoot>
-                        <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                          <td colSpan={4} style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'center' }}>TOTAL</td>
-                          <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalPacksToDeliver.toLocaleString()}</td>
-                          <td style={{ border: '1px solid #93c5fd', padding: '7px 10px' }}></td>
-                          <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalDelivered.toLocaleString()}</td>
-                          <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalBalance.toLocaleString()}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                                {/* SDO name — one cell per row (not merged), matching SDO Masterlist */}
+                                <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#1e293b' }}>
+                                  {r.sdo || '—'}
+                                </td>
+                                {/* Per-row columns */}
+                                <td style={{ border: cellBorder, padding: '6px 8px', textAlign: 'center' }}>
+                                  <span style={{
+                                    display: 'inline-block', padding: '2px 8px', borderRadius: 12,
+                                    fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
+                                    background: statusBadge.bg, color: statusBadge.color,
+                                  }}>
+                                    {status}
+                                  </span>
+                                </td>
+                                <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', color: '#1e40af', fontWeight: 600 }}>
+                                  {packLabel}
+                                </td>
+                                <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'center', color: '#475569' }}>
+                                  {schedule || '—'}
+                                </td>
+                                <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', color: '#047857', fontWeight: 600 }}>
+                                  {deliveredPacks == null ? 'Unavailable' : deliveredPacks.toLocaleString()}
+                                </td>
+                                <td style={{ border: cellBorder, padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: balance != null && balance > 0 ? '#b45309' : '#15803d' }}>
+                                  {balance == null ? 'Unavailable' : balance.toLocaleString()}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                        <tfoot>
+                          <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                            <td colSpan={4} style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'center' }}>TOTAL</td>
+                            <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalPacksToDeliver.toLocaleString()}</td>
+                            <td style={{ border: '1px solid #93c5fd', padding: '7px 10px' }}></td>
+                            <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalDelivered.toLocaleString()}</td>
+                            <td style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}>{totalBalance.toLocaleString()}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
                   </div>
-                </div>
                 </SbfpReportGraphView>
               )
             })()}
@@ -3104,78 +3115,78 @@ export default function SbfpSpreadsheetReport() {
                   graphs={cdpGraphs({ clusters: clusterRows, trend }, cdpMeasure)}
                   scope={`${graphScope} | CDP calendar-year data: ${year}, months ${Math.min(mcFromMonth, mcToMonth)} through ${Math.max(mcFromMonth, mcToMonth)}.`}
                   controls={<> <label>From month<select value={mcFromMonth} onChange={event => setMcFromMonth(Number(event.target.value))}>{ALL_MONTHS.map(option => <option key={option.val} value={option.val}>{option.label}</option>)}</select></label><label>To month<select value={mcToMonth} onChange={event => setMcToMonth(Number(event.target.value))}>{ALL_MONTHS.map(option => <option key={option.val} value={option.val}>{option.label}</option>)}</select></label><label>Cluster measure<select value={cdpMeasure} onChange={event => setCdpMeasure(event.target.value as typeof cdpMeasure)}><option value="packs">Delivered packs</option><option value="beneficiaries">Beneficiaries</option><option value="coops">Cooperatives</option><option value="rawMilkLiters">Raw milk used (L)</option><option value="contractAmount">Contracted amount</option></select></label></>}>
-                <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                  <div style={{ padding: '1rem', background: '#f8fafc', borderBottom: '1px solid #cbd5e1', display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <label style={{ fontSize: '0.85rem', fontWeight: 600, marginRight: '0.5rem', color: '#475569' }}>From Month:</label>
-                      <select 
-                        value={mcFromMonth} 
-                        onChange={e => setMcFromMonth(Number(e.target.value))}
-                        style={{ padding: '0.4rem 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', backgroundColor: '#fff', fontSize: '0.9rem', color: '#1e293b', outline: 'none', cursor: 'pointer' }}
-                      >
-                        {ALL_MONTHS.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
-                      </select>
+                  <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div style={{ padding: '1rem', background: '#f8fafc', borderBottom: '1px solid #cbd5e1', display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <label style={{ fontSize: '0.85rem', fontWeight: 600, marginRight: '0.5rem', color: '#475569' }}>From Month:</label>
+                        <select
+                          value={mcFromMonth}
+                          onChange={e => setMcFromMonth(Number(e.target.value))}
+                          style={{ padding: '0.4rem 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', backgroundColor: '#fff', fontSize: '0.9rem', color: '#1e293b', outline: 'none', cursor: 'pointer' }}
+                        >
+                          {ALL_MONTHS.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
+                        </select>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <label style={{ fontSize: '0.85rem', fontWeight: 600, marginRight: '0.5rem', color: '#475569' }}>To Month:</label>
+                        <select
+                          value={mcToMonth}
+                          onChange={e => setMcToMonth(Number(e.target.value))}
+                          style={{ padding: '0.4rem 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', backgroundColor: '#fff', fontSize: '0.9rem', color: '#1e293b', outline: 'none', cursor: 'pointer' }}
+                        >
+                          {ALL_MONTHS.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
+                        </select>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <label style={{ fontSize: '0.85rem', fontWeight: 600, marginRight: '0.5rem', color: '#475569' }}>To Month:</label>
-                      <select 
-                        value={mcToMonth} 
-                        onChange={e => setMcToMonth(Number(e.target.value))}
-                        style={{ padding: '0.4rem 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', backgroundColor: '#fff', fontSize: '0.9rem', color: '#1e293b', outline: 'none', cursor: 'pointer' }}
-                      >
-                        {ALL_MONTHS.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
-                      </select>
+                    <div style={{ background: '#1e3a8a', padding: '1rem', textAlign: 'center', color: '#fff' }}>
+                      <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, textTransform: 'uppercase' }}>
+                        MILK FEEDING PROGRAM AS OF {toMonthLabel} {year}
+                      </h2>
                     </div>
-                  </div>
-                  <div style={{ background: '#1e3a8a', padding: '1rem', textAlign: 'center', color: '#fff' }}>
-                    <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, textTransform: 'uppercase' }}>
-                      MILK FEEDING PROGRAM AS OF {toMonthLabel} {year}
-                    </h2>
-                  </div>
-                  <div style={{ background: '#3b82f6', padding: '0.5rem', textAlign: 'center', color: '#fff' }}>
-                    <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase' }}>
-                      SCHOOL BASED FEEDING PROGRAM FUNDED BY THE DEPARTMENT OF EDUCATION (DepEd)
-                    </h3>
-                  </div>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', fontFamily: 'Arial, sans-serif' }}>
-                      <thead>
-                        <tr style={{ background: '#e0f2fe', color: '#0369a1' }}>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>CLUSTER</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>REGION</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>BENEFICIARIES</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>NO. OF COOPS</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>RAW MILK USED IN LITERS</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>MILK PACKS</th>
-                          <th style={{ ...thC, borderColor: '#bae6fd' }}>CONTRACT AMOUNT</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {clusterRows.map((r, i) => (
-                          <tr key={r.cluster} style={{ background: '#334155', color: '#fff' }}>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'left', fontWeight: 700, background: '#1e3a8a' }}>{r.cluster}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.region}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.beneficiaries > 0 ? r.beneficiaries.toLocaleString() : ''}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.coops > 0 ? r.coops : ''}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.rawMilkLiters > 0 ? r.rawMilkLiters.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) : ''}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.packs > 0 ? r.packs.toLocaleString() : ''}</td>
-                            <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.contractAmount > 0 ? fmtPeso(r.contractAmount) : ''}</td>
+                    <div style={{ background: '#3b82f6', padding: '0.5rem', textAlign: 'center', color: '#fff' }}>
+                      <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase' }}>
+                        SCHOOL BASED FEEDING PROGRAM FUNDED BY THE DEPARTMENT OF EDUCATION (DepEd)
+                      </h3>
+                    </div>
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', fontFamily: 'Arial, sans-serif' }}>
+                        <thead>
+                          <tr style={{ background: '#e0f2fe', color: '#0369a1' }}>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>CLUSTER</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>REGION</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>BENEFICIARIES</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>NO. OF COOPS</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>RAW MILK USED IN LITERS</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>MILK PACKS</th>
+                            <th style={{ ...thC, borderColor: '#bae6fd' }}>CONTRACT AMOUNT</th>
                           </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr style={{ background: '#eab308', color: '#fff', fontWeight: 800 }}>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'right' }} colSpan={2}>TOTAL</td>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalBeneficiaries > 0 ? totalBeneficiaries.toLocaleString() : ''}</td>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalCoops > 0 ? totalCoops : ''}</td>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalRawMilk > 0 ? totalRawMilk.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) : ''}</td>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalPacks > 0 ? totalPacks.toLocaleString() : ''}</td>
-                          <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalContractAmount > 0 ? fmtPeso(totalContractAmount) : ''}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {clusterRows.map((r, i) => (
+                            <tr key={r.cluster} style={{ background: '#334155', color: '#fff' }}>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'left', fontWeight: 700, background: '#1e3a8a' }}>{r.cluster}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.region}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.beneficiaries > 0 ? r.beneficiaries.toLocaleString() : ''}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.coops > 0 ? r.coops : ''}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.rawMilkLiters > 0 ? r.rawMilkLiters.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) : ''}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.packs > 0 ? r.packs.toLocaleString() : ''}</td>
+                              <td style={{ border: '1px solid #475569', padding: '8px 10px', textAlign: 'center' }}>{r.contractAmount > 0 ? fmtPeso(r.contractAmount) : ''}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr style={{ background: '#eab308', color: '#fff', fontWeight: 800 }}>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'right' }} colSpan={2}>TOTAL</td>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalBeneficiaries > 0 ? totalBeneficiaries.toLocaleString() : ''}</td>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalCoops > 0 ? totalCoops : ''}</td>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalRawMilk > 0 ? totalRawMilk.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) : ''}</td>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalPacks > 0 ? totalPacks.toLocaleString() : ''}</td>
+                            <td style={{ border: '1px solid #ca8a04', padding: '8px 10px', textAlign: 'center' }}>{totalContractAmount > 0 ? fmtPeso(totalContractAmount) : ''}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
                   </div>
-                </div>
                 </SbfpReportGraphView>
               )
             })()}
@@ -3237,91 +3248,91 @@ export default function SbfpSpreadsheetReport() {
                   graphs={majorLoading || majorError ? [] : majorGraphs(liveMajor, majorTargets, majorIndicator, majorGraphYear || schoolYearLabel(Number(year)), !lockedCenter, majorAsOf)}
                   scope={`Major Accomplishments | ${lockedCenter ? `Assigned center: ${lockedCenter}; national targets unavailable for comparison` : 'National figures across all centers'} | Live cutoff: ${majorAsOf}. This tab uses its own dataset and cutoff; main report region, status, month, search and center selections do not filter national historical figures.`}
                   controls={<> <label>Accomplishment as of<input type="date" value={majorAsOf} onChange={event => event.target.value && setMajorAsOf(event.target.value)} /></label><label>Indicator<select value={majorIndicator} onChange={event => setMajorIndicator(event.target.value as MajorIndicatorKey)}>{MAJOR_INDICATORS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label><label>Attainment school year<select value={majorGraphYear || schoolYearLabel(Number(year))} onChange={event => setMajorGraphYear(event.target.value)}>{[...(!lockedCenter ? HISTORICAL_SCHOOL_YEARS : []), ...liveSchoolYears].map(value => <option key={value}>{value}</option>)}</select></label>{majorLoading && <p role="status">Loading live accomplishments...</p>}{majorError && <p role="alert">Could not load live accomplishments. Refresh to retry; no complete chart is available.</p>}</>}>
-                <div className="major-acc" style={{ background: '#fff', borderRadius: 12, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,38,84,0.08)' }}>
-                  <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Accomplishment As Of:</label>
-                    <input
-                      id="major-as-of-date"
-                      type="date"
-                      value={majorAsOf}
-                      onChange={e => e.target.value && setMajorAsOf(e.target.value)}
-                      style={{ height: 32, padding: '0 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                    <button
-                      id="major-as-of-today"
-                      onClick={() => setMajorAsOf(todayIso())}
-                      style={{ height: 32, padding: '0 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
-                    >
-                      <RotateCcw size={13} /> Latest / Today
-                    </button>
-                    <label style={{ marginLeft: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#475569', cursor: 'pointer' }}>
-                      <input id="major-show-hist-targets" type="checkbox" checked={showHistTargets} onChange={e => setShowHistTargets(e.target.checked)} />
-                      Show / edit Target columns for S.Y 2023–2026
-                    </label>
-                    <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#64748b' }}>
-                      {majorLoading ? 'Loading live SBFP data…' : 'Click any Target cell to edit · saved for all users'}
-                    </span>
-                  </div>
-
-                  <div style={{ padding: '1.5rem 1.5rem 0.75rem', textAlign: 'center' }}>
-                    <h2 style={{ margin: 0, fontFamily: "'Oswald', 'Arial Narrow', Impact, sans-serif", fontWeight: 900, fontSize: '2.6rem', letterSpacing: '0.02em', color: '#1e3a6e', textTransform: 'uppercase', lineHeight: 1 }}>
-                      Major Accomplishments
-                    </h2>
-                    <div style={{ marginTop: 6, fontFamily: "'Oswald', 'Arial Narrow', Impact, sans-serif", fontWeight: 800, fontSize: '1.35rem', color: '#1e3a6e', textTransform: 'uppercase' }}>
-                      School Based Feeding Program – Milk Proponent S.Y{' '}
-                      <span style={{ color: '#eab308' }}>{HISTORICAL_SCHOOL_YEARS[0].slice(0, 4)}-{liveDbYears[liveDbYears.length - 1] + 1}</span>
+                  <div className="major-acc" style={{ background: '#fff', borderRadius: 12, border: '1px solid #cbd5e1', overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,38,84,0.08)' }}>
+                    <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569' }}>Accomplishment As Of:</label>
+                      <input
+                        id="major-as-of-date"
+                        type="date"
+                        value={majorAsOf}
+                        onChange={e => e.target.value && setMajorAsOf(e.target.value)}
+                        style={{ height: 32, padding: '0 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                      />
+                      <button
+                        id="major-as-of-today"
+                        onClick={() => setMajorAsOf(todayIso())}
+                        style={{ height: 32, padding: '0 0.75rem', borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+                      >
+                        <RotateCcw size={13} /> Latest / Today
+                      </button>
+                      <label style={{ marginLeft: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#475569', cursor: 'pointer' }}>
+                        <input id="major-show-hist-targets" type="checkbox" checked={showHistTargets} onChange={e => setShowHistTargets(e.target.checked)} />
+                        Show / edit Target columns for S.Y 2023–2026
+                      </label>
+                      <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#64748b' }}>
+                        {majorLoading ? 'Loading live SBFP data…' : 'Click any Target cell to edit · saved for all users'}
+                      </span>
                     </div>
-                    <div style={{ marginTop: 4, fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
-                      Live accomplishment as of {majorAsOfLabel}
-                    </div>
-                  </div>
 
-                  <div style={{ overflowX: 'auto', padding: '0.5rem 1.5rem 1.5rem' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Arial, sans-serif' }}>
-                      <thead>
-                        <tr>
-                          <th rowSpan={2} style={{ ...hdr, minWidth: 200 }}>Performance Indicator</th>
-                          {HISTORICAL_SCHOOL_YEARS.map(sy => (
-                            <th key={sy} colSpan={showHistTargets ? 2 : 1} style={hdr}>S.Y {sy.replace('-', ' - ')}</th>
-                          ))}
-                          {liveSchoolYears.map(sy => (
-                            <th key={sy} colSpan={2} style={hdr}>S.Y {sy.replace('-', ' - ')}</th>
-                          ))}
-                        </tr>
-                        <tr>
-                          {HISTORICAL_SCHOOL_YEARS.flatMap(sy => [
-                            ...(showHistTargets ? [<th key={`${sy}-t`} style={hdr}>Target</th>] : []),
-                            <th key={`${sy}-a`} style={hdr}>Accomplishment</th>,
-                          ])}
-                          {liveSchoolYears.flatMap(sy => [
-                            <th key={`${sy}-t`} style={hdr}>Target</th>,
-                            <th key={`${sy}-a`} style={hdr}>Accomplishment</th>,
-                          ])}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {MAJOR_INDICATORS.map(ind => (
-                          <tr key={ind.key}>
-                            <td style={{ ...cell, textAlign: 'left', fontWeight: 800 }}>{ind.label}</td>
+                    <div style={{ padding: '1.5rem 1.5rem 0.75rem', textAlign: 'center' }}>
+                      <h2 style={{ margin: 0, fontFamily: "'Oswald', 'Arial Narrow', Impact, sans-serif", fontWeight: 900, fontSize: '2.6rem', letterSpacing: '0.02em', color: '#1e3a6e', textTransform: 'uppercase', lineHeight: 1 }}>
+                        Major Accomplishments
+                      </h2>
+                      <div style={{ marginTop: 6, fontFamily: "'Oswald', 'Arial Narrow', Impact, sans-serif", fontWeight: 800, fontSize: '1.35rem', color: '#1e3a6e', textTransform: 'uppercase' }}>
+                        School Based Feeding Program – Milk Proponent S.Y{' '}
+                        <span style={{ color: '#eab308' }}>{HISTORICAL_SCHOOL_YEARS[0].slice(0, 4)}-{liveDbYears[liveDbYears.length - 1] + 1}</span>
+                      </div>
+                      <div style={{ marginTop: 4, fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
+                        Live accomplishment as of {majorAsOfLabel}
+                      </div>
+                    </div>
+
+                    <div style={{ overflowX: 'auto', padding: '0.5rem 1.5rem 1.5rem' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Arial, sans-serif' }}>
+                        <thead>
+                          <tr>
+                            <th rowSpan={2} style={{ ...hdr, minWidth: 200 }}>Performance Indicator</th>
+                            {HISTORICAL_SCHOOL_YEARS.map(sy => (
+                              <th key={sy} colSpan={showHistTargets ? 2 : 1} style={hdr}>S.Y {sy.replace('-', ' - ')}</th>
+                            ))}
+                            {liveSchoolYears.map(sy => (
+                              <th key={sy} colSpan={2} style={hdr}>S.Y {sy.replace('-', ' - ')}</th>
+                            ))}
+                          </tr>
+                          <tr>
                             {HISTORICAL_SCHOOL_YEARS.flatMap(sy => [
-                              ...(showHistTargets ? [<Fragment key={`${sy}-t`}>{renderTarget(sy, ind.key)}</Fragment>] : []),
-                              <td key={`${sy}-a`} style={cell}>{formatMajorValue(ind.key, HISTORICAL_ACCOMPLISHMENTS[sy][ind.key])}</td>,
+                              ...(showHistTargets ? [<th key={`${sy}-t`} style={hdr}>Target</th>] : []),
+                              <th key={`${sy}-a`} style={hdr}>Accomplishment</th>,
                             ])}
                             {liveSchoolYears.flatMap(sy => [
-                              <Fragment key={`${sy}-t`}>{renderTarget(sy, ind.key)}</Fragment>,
-                              <td key={`${sy}-a`} style={{ ...cell, background: '#f0f9ff' }}>
-                                {majorLoading ? '…' : formatMajorValue(ind.key, liveMajor[sy]?.[ind.key] ?? 0)}
-                              </td>,
+                              <th key={`${sy}-t`} style={hdr}>Target</th>,
+                              <th key={`${sy}-a`} style={hdr}>Accomplishment</th>,
                             ])}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    <div style={{ marginTop: 8, fontSize: '0.72rem', color: '#64748b' }}>
-                      S.Y 2023–2026 accomplishments are official historical figures. S.Y {liveSchoolYears.join(', ')} accomplishments are computed live from SBFP deliveries (non-failed, In-Report rows) cumulative through {majorAsOfLabel}.
+                        </thead>
+                        <tbody>
+                          {MAJOR_INDICATORS.map(ind => (
+                            <tr key={ind.key}>
+                              <td style={{ ...cell, textAlign: 'left', fontWeight: 800 }}>{ind.label}</td>
+                              {HISTORICAL_SCHOOL_YEARS.flatMap(sy => [
+                                ...(showHistTargets ? [<Fragment key={`${sy}-t`}>{renderTarget(sy, ind.key)}</Fragment>] : []),
+                                <td key={`${sy}-a`} style={cell}>{formatMajorValue(ind.key, HISTORICAL_ACCOMPLISHMENTS[sy][ind.key])}</td>,
+                              ])}
+                              {liveSchoolYears.flatMap(sy => [
+                                <Fragment key={`${sy}-t`}>{renderTarget(sy, ind.key)}</Fragment>,
+                                <td key={`${sy}-a`} style={{ ...cell, background: '#f0f9ff' }}>
+                                  {majorLoading ? '…' : formatMajorValue(ind.key, liveMajor[sy]?.[ind.key] ?? 0)}
+                                </td>,
+                              ])}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      <div style={{ marginTop: 8, fontSize: '0.72rem', color: '#64748b' }}>
+                        S.Y 2023–2026 accomplishments are official historical figures. S.Y {liveSchoolYears.join(', ')} accomplishments are computed live from SBFP deliveries (non-failed, In-Report rows) cumulative through {majorAsOfLabel}.
+                      </div>
                     </div>
                   </div>
-                </div>
                 </SbfpReportGraphView>
               )
             })()}

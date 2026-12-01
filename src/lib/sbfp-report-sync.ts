@@ -473,7 +473,7 @@ export function deliveredPacksInDateRange(
     .filter((s): s is { date: Date; packs: number } => s.date != null)
     .sort((a, b) => a.date.getTime() - b.date.getTime())
 
-  if (dated.length > 0) {
+  if (dated.some(s => s.packs > 0)) {
     return dated
       .filter(s => {
         const dayMs = startOfDay(s.date).getTime()
@@ -490,14 +490,77 @@ export function deliveredPacksInDateRange(
   const monthOpts = reportPacksMonthOpts(row, dbYear)
   let sum = 0
   for (let m = 1; m <= 12; m++) {
-    const frac = monthFractionInDeliveredRange(dbYear, m, rangeStart, rangeEnd)
-    if (frac <= 0) continue
+    const inDbYear = monthFractionInDeliveredRange(dbYear, m, rangeStart, rangeEnd) > 0
+    const inNextSyYear =
+      rangeEnd.getFullYear() > dbYear &&
+      m <= 7 &&
+      monthFractionInDeliveredRange(dbYear + 1, m, rangeStart, rangeEnd) > 0
+    if (!inDbYear && !inNextSyYear) continue
     const monthPacks = packsForMonth(row, m, monthOpts)
     if (monthPacks <= 0) continue
     // No dated snapshots: include the whole month whenever it overlaps the range.
     sum += monthPacks
   }
   return sum
+}
+
+/**
+ * Cumulative packs delivered strictly BEFORE `beforeIso` (for example, all deliveries
+ * up through Sep 30 when `beforeIso` is Oct 1).
+ * Uses dated "Delivered as of" columns when positive snapshots exist; otherwise sums
+ * whole calendar months whose end date falls strictly before `beforeIso`.
+ */
+export function cumulativeDeliveredPacksBefore(
+  row: SbfpReportSourceRow,
+  beforeIso: string,
+  dbYear?: number,
+): number {
+  const cutoff = parseSnapshotDate(beforeIso)
+  if (!cutoff) return 0
+  const beforeMs = startOfDay(cutoff).getTime()
+
+  const snaps = Array.isArray(row.delivery_snapshots) ? row.delivery_snapshots : []
+  const dated = snaps
+    .map(s => ({ date: parseSnapshotDate(s.date), packs: Number(s.packs) || 0 }))
+    .filter((s): s is { date: Date; packs: number } => s.date != null)
+
+  if (dated.some(s => s.packs > 0)) {
+    return dated
+      .filter(s => startOfDay(s.date).getTime() < beforeMs)
+      .reduce((sum, s) => sum + Math.max(0, s.packs), 0)
+  }
+
+  if (dbYear == null || !Number.isFinite(dbYear)) return 0
+  const y = Math.floor(dbYear)
+  const monthOpts = reportPacksMonthOpts(row, y)
+  let sum = 0
+  for (let m = 1; m <= 12; m++) {
+    const calYear = m <= 7 && cutoff.getFullYear() > y ? y + 1 : y
+    const monthEnd = new Date(calYear, m, 0)
+    if (startOfDay(monthEnd).getTime() >= beforeMs) continue
+    sum += Math.max(0, packsForMonth(row, m, monthOpts))
+  }
+  return sum
+}
+
+/** Remaining period target packs: full contract target minus deliveries before `fromIso`. */
+export function remainingTargetPacksForDateRange(
+  row: SbfpReportSourceRow,
+  opts: {
+    fromIso: string
+    dbYear?: number
+    customPriceOnly?: boolean
+  },
+): number {
+  const fullTarget = Math.max(
+    0,
+    effectivePacksToDeliver(row, { customPriceOnly: opts.customPriceOnly }),
+  )
+  const priorDelivered = Math.max(
+    0,
+    cumulativeDeliveredPacksBefore(row, opts.fromIso, opts.dbYear),
+  )
+  return Math.max(0, fullTarget - priorDelivered)
 }
 
 export function defaultDeliveredPackRange(dbYear: number): { from: string; to: string } {
@@ -576,6 +639,7 @@ export type SbfpReportViewRow = {
   delivery_start: string
   delivery_end: string
   packs_to_deliver: number
+  full_packs_to_deliver?: number
   delivered_packs: number
   status_of_payment: string
   remarks: string
@@ -589,6 +653,7 @@ export function mapSbfpRowToReportView(
     dbYear?: number
     customPriceOnly?: boolean
     completionCutoffIso?: string | null
+    useRemainingTargetForRange?: boolean
   },
 ): SbfpReportViewRow {
   const rawStatus = row.procurement_status?.trim() || 'For Preparation'
@@ -604,6 +669,17 @@ export function mapSbfpRowToReportView(
     deliveredToIso: deliveredOpts.deliveredToIso,
     dbYear: deliveredOpts.dbYear,
   })
+  const fullPacksToDeliver = effectivePacksToDeliver(row, {
+    customPriceOnly: deliveredOpts.customPriceOnly,
+  })
+  const packsToDeliver =
+    deliveredOpts.useRemainingTargetForRange && deliveredOpts.deliveredFromIso
+      ? remainingTargetPacksForDateRange(row, {
+          fromIso: deliveredOpts.deliveredFromIso,
+          dbYear: deliveredOpts.dbYear,
+          customPriceOnly: deliveredOpts.customPriceOnly,
+        })
+      : fullPacksToDeliver
   return {
     source: row,
     region: row.region?.trim() || '—',
@@ -623,9 +699,8 @@ export function mapSbfpRowToReportView(
     contract_amount: Number(row.contract_amount) || 0,
     delivery_start: formatReportDate(row.delivery_start),
     delivery_end: formatReportDate(row.delivery_end),
-    packs_to_deliver: effectivePacksToDeliver(row, {
-      customPriceOnly: deliveredOpts.customPriceOnly,
-    }),
+    packs_to_deliver: packsToDeliver,
+    full_packs_to_deliver: fullPacksToDeliver,
     delivered_packs: deliveredPacks,
     status_of_payment: row.status_of_payment?.trim() || '—',
     remarks: row.remarks?.trim() || '—',
@@ -730,20 +805,25 @@ export function senateMetricsForRow(
   row: SbfpReportSourceRow,
   overrides: {
     packs_to_deliver: number
+    full_packs_to_deliver?: number
     delivered_packs: number
     contract_amount: number
     payment_as_of_iso?: string | null
   },
 ): SbfpSenateMetrics {
   const targetPacks = Math.max(0, Number(overrides.packs_to_deliver) || 0)
+  const pricingPacks =
+    overrides.full_packs_to_deliver != null && Number(overrides.full_packs_to_deliver) > 0
+      ? Number(overrides.full_packs_to_deliver)
+      : targetPacks
   const deliveredPacks = Math.max(0, Number(overrides.delivered_packs) || 0)
   const contractAmt = Math.max(0, Number(overrides.contract_amount) || 0)
   const paidAmt = overrides.payment_as_of_iso
     ? sumPaymentEntriesAsOf(row.payment_entries, overrides.payment_as_of_iso)
     : sumPaymentEntries(row.payment_entries)
   const undeliveredPacks = Math.max(0, targetPacks - deliveredPacks)
-  const valueDelivered = targetPacks > 0 ? contractAmt * (deliveredPacks / targetPacks) : 0
-  const remainingContract = targetPacks > 0 ? contractAmt * (undeliveredPacks / targetPacks) : contractAmt
+  const valueDelivered = pricingPacks > 0 ? contractAmt * (deliveredPacks / pricingPacks) : 0
+  const remainingContract = pricingPacks > 0 ? contractAmt * (undeliveredPacks / pricingPacks) : contractAmt
   const pesoFallback = contractAmt > 0 ? contractAmt : Number(row.amount) || 0
   const volumeOpts = {
     milkType: row.milk_type,
@@ -752,12 +832,12 @@ export function senateMetricsForRow(
   const contractedL = finishedMilkLiters({
     ...volumeOpts,
     packs: targetPacks,
-    peso: pesoFallback,
+    peso: pesoFallback * (pricingPacks > 0 ? targetPacks / pricingPacks : 1),
   })
   const deliveredL = finishedMilkLiters({
     ...volumeOpts,
     packs: deliveredPacks,
-    peso: valueDelivered > 0 ? valueDelivered : pesoFallback * (targetPacks > 0 ? deliveredPacks / targetPacks : 0),
+    peso: valueDelivered > 0 ? valueDelivered : pesoFallback * (pricingPacks > 0 ? deliveredPacks / pricingPacks : 0),
   })
   return withSenateRates({
     targetPacks,
