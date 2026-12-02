@@ -12,6 +12,7 @@ export type ProgressProcurementRow = {
   delivery_schedule?: string | null
   created_at?: string | null
   reportStatus?: string
+  rowStatus?: string
   reportDelivered?: number
   reportSdoKey?: string
 }
@@ -203,13 +204,14 @@ export function buildSbfpProgressDocx(templateBytes: Uint8Array, payload: Progre
   const rows = visible.map(row => {
     const delivered = Math.max(0, Number(row.reportDelivered) || 0)
     const packs = Math.max(0, amount(row.packs_to_deliver))
-    const status = row.reportStatus || row.procurement_status || '—'
+    const summaryStatus = row.reportStatus || row.procurement_status || '—'
+    const displayStatus = row.rowStatus || row.procurement_status || '—'
     const sdoKey = sdoKeyFor(row)
-    if (!sdoStatuses.has(sdoKey)) sdoStatuses.set(sdoKey, status)
+    if (!sdoStatuses.has(sdoKey)) sdoStatuses.set(sdoKey, summaryStatus)
     const rawMilk = row.milk_type?.trim() || ''
     const milk = ({ PM: 'Pasteurized', SM: 'Sterilized', CM: 'Commercial' } as Record<string, string>)[rawMilk.toUpperCase()] || rawMilk
     const packsLabel = `${whole(packs)}${milk ? ` (${milk})` : ''}`
-    return [row.region || '—', row.sdo, status, packsLabel, procurementSchedule(row), whole(delivered), whole(Math.max(0, packs - delivered))]
+    return [row.region || '—', row.sdo, displayStatus, packsLabel, procurementSchedule(row), whole(delivered), whole(Math.max(0, packs - delivered))]
   })
   sdoStatuses.forEach(status => byStatus.set(status, (byStatus.get(status) || 0) + 1))
   const deliveredPacks = visible.reduce((sum, row) => sum + Math.max(0, Number(row.reportDelivered) || 0), 0)

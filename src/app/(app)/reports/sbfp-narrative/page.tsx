@@ -21,6 +21,7 @@ import {
   addSbfpSenateMetrics,
   emptySbfpSenateMetrics,
   effectiveSbfpRowStatus,
+  officialSbfpStatusLabel,
   isRowCompletedOnOrBefore,
   resolveCompletionCutoffIso,
   SBFP_PROCUREMENT_STATUSES,
@@ -524,6 +525,7 @@ export default function SbfpSpreadsheetReport() {
       return {
         ...row,
         packs_to_deliver: effectivePacksToDeliver(row),
+        rowStatus: officialSbfpStatusLabel(row.procurement_status),
         reportStatus: reportStatusMap.get(sdoKey) || effectiveSbfpRowStatus(row, {
           completionCutoffIso: progressMonthEnd,
           dbYear: dbYearNum,
@@ -3443,7 +3445,7 @@ export default function SbfpSpreadsheetReport() {
                             </tr></thead>
                             <tbody>{progressReportPayload?.procurements.filter(row => row.sdo?.trim() && row.center?.trim()).map((row, index) => (
                               <tr key={`${row.reportSdoKey || row.sdo}-${index}`}>
-                                {[row.region || '—', row.sdo || '—', row.center || '—', row.reportStatus || row.procurement_status || '—', Number(row.packs_to_deliver || 0).toLocaleString(), Number(row.reportDelivered || 0).toLocaleString(), Math.max(0, Number(row.packs_to_deliver || 0) - Number(row.reportDelivered || 0)).toLocaleString()].map((value, cellIndex) => <td key={cellIndex} style={{ padding: '7px 8px', borderBottom: '1px solid #f1f5f9', color: '#334155' }}>{value}</td>)}
+                                {[row.region || '—', row.sdo || '—', row.center || '—', row.rowStatus || row.procurement_status || '—', Number(row.packs_to_deliver || 0).toLocaleString(), Number(row.reportDelivered || 0).toLocaleString(), Math.max(0, Number(row.packs_to_deliver || 0) - Number(row.reportDelivered || 0)).toLocaleString()].map((value, cellIndex) => <td key={cellIndex} style={{ padding: '7px 8px', borderBottom: '1px solid #f1f5f9', color: '#334155' }}>{value}</td>)}
                               </tr>
                             ))}</tbody>
                           </table>
