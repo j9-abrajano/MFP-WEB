@@ -12,6 +12,7 @@ import {
   reportCenterFilterOptions,
   reportCenterLabel,
   rowMatchesReportCenterFilter,
+  rowMatchesSbfpMilkTypeFilter,
   rowMatchesSbfpStatusFilter,
   buildSdoHierarchyStatusMap,
   resolveDeliveredPacksForReport,
@@ -24,6 +25,7 @@ import {
   officialSbfpStatusLabel,
   isRowCompletedOnOrBefore,
   resolveCompletionCutoffIso,
+  SBFP_MILK_TYPE_FILTER_OPTIONS,
   SBFP_PROCUREMENT_STATUSES,
   SBFP_STATUS_FILTER_OPTIONS,
   effectivePacksToDeliver,
@@ -172,6 +174,7 @@ export default function SbfpSpreadsheetReport() {
   const [filterRegion, setFilterRegion] = useState('ALL')
   const [filterCenter, setFilterCenter] = useState('ALL')
   const [filterStatus, setFilterStatus] = useState('ALL')
+  const [filterMilkType, setFilterMilkType] = useState('ALL')
   const [includeExcluded, setIncludeExcluded] = useState(false)
   const [filterMonth, setFilterMonth] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -714,6 +717,7 @@ export default function SbfpSpreadsheetReport() {
       if (!includeExcluded && !sbfpRowVisibleInReportDefault(r as SbfpReportSourceRow)) return false
       if (filterRegion !== 'ALL' && r.region !== filterRegion) return false
       if (!rowMatchesReportCenterFilter(r as SbfpReportSourceRow, filterCenter)) return false
+      if (!rowMatchesSbfpMilkTypeFilter(r as SbfpReportSourceRow, filterMilkType)) return false
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim()
         const matchSdo = (r.sdo || '').toLowerCase().includes(q)
@@ -743,6 +747,7 @@ export default function SbfpSpreadsheetReport() {
     records,
     filterRegion,
     filterCenter,
+    filterMilkType,
     searchQuery,
     includeExcluded,
     isPeriodFiltered,
@@ -890,7 +895,7 @@ export default function SbfpSpreadsheetReport() {
   }, [filteredRecords, rowSenate, statusCutoffOpts])
 
   const cooperativePayments = useMemo(() => summarizeCooperativePayments(filteredRecords), [filteredRecords])
-  const graphScope = `SBFP SY ${dbYearToSchoolYear(Number(year))} | Center: ${lockedCenter || filterCenter} | Region: ${filterRegion} | Status: ${filterStatus} | Delivery month: ${filterMonth || 'all'} | Delivered packs: ${effectiveDeliveredRange.from} through ${effectiveDeliveredRange.to} | Search: ${searchQuery || 'none'} | Include excluded: ${includeExcluded ? 'yes' : 'no'}. Payments include all recorded payment dates for selected contracts.`
+  const graphScope = `SBFP SY ${dbYearToSchoolYear(Number(year))} | Center: ${lockedCenter || filterCenter} | Region: ${filterRegion} | Status: ${filterStatus} | Milk type: ${filterMilkType} | Delivery month: ${filterMonth || 'all'} | Delivered packs: ${effectiveDeliveredRange.from} through ${effectiveDeliveredRange.to} | Search: ${searchQuery || 'none'} | Include excluded: ${includeExcluded ? 'yes' : 'no'}. Payments include all recorded payment dates for selected contracts.`
 
   type GroupAgg = SbfpSenateMetrics & {
     sdoCount: number
@@ -1090,6 +1095,7 @@ export default function SbfpSpreadsheetReport() {
     completionCutoffIso < todayManila &&
     filterRegion === 'ALL' &&
     filterStatus === 'ALL' &&
+    filterMilkType === 'ALL' &&
     !searchQuery.trim() &&
     !includeExcluded
 
@@ -1850,6 +1856,7 @@ export default function SbfpSpreadsheetReport() {
     setFilterRegion('ALL')
     setFilterCenter('ALL')
     setFilterStatus('ALL')
+    setFilterMilkType('ALL')
     setFilterMonth('')
     setSearchQuery('')
     setDeliveredDateFilterEnabled(false)
@@ -1951,6 +1958,22 @@ export default function SbfpSpreadsheetReport() {
                 {distinctStatuses.map(s => (
                   <option key={s.value} value={s.value}>
                     {s.label} ({statusHierarchyCounts.byStatus[s.value as SbfpProcurementStatus] ?? 0})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="narrative-report-filter-field">
+              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>Milk Type</div>
+              <select
+                aria-label="Filter by milk type"
+                value={filterMilkType}
+                onChange={e => setFilterMilkType(e.target.value)}
+                style={{ height: 34, padding: '0 0.75rem', borderRadius: 6, border: filterMilkType !== 'ALL' ? '1.5px solid #2563eb' : '1px solid #cbd5e1', fontSize: '0.85rem', background: '#fff' }}
+              >
+                {SBFP_MILK_TYPE_FILTER_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
                   </option>
                 ))}
               </select>
@@ -2352,7 +2375,33 @@ export default function SbfpSpreadsheetReport() {
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', width: 85, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Center</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 150, textAlign: 'left', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Cooperative</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 165, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Procurement Status</th>
-                        <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', width: 95, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Milk Type</th>
+                        <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', width: 105, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>
+                          <div>Milk Type</div>
+                          <select
+                            className="no-print"
+                            aria-label="Filter Milk Type column"
+                            value={filterMilkType}
+                            onChange={e => setFilterMilkType(e.target.value)}
+                            style={{
+                              marginTop: 4,
+                              width: '100%',
+                              height: 22,
+                              padding: '0 4px',
+                              borderRadius: 4,
+                              border: filterMilkType !== 'ALL' ? '1.5px solid #2563eb' : '1px solid #94a3b8',
+                              fontSize: '0.7rem',
+                              fontWeight: 600,
+                              background: filterMilkType !== 'ALL' ? '#eff6ff' : '#ffffff',
+                              color: '#1e293b',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="ALL">All</option>
+                            <option value="PM">PM</option>
+                            <option value="SM">SM</option>
+                            <option value="CM">CM</option>
+                          </select>
+                        </th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 110, textAlign: 'right', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Amount ({PESO})</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', minWidth: 130, textAlign: 'left', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Mode of Procurement</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', width: 95, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>PR Date</th>

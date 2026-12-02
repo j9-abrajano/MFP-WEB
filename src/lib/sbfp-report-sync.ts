@@ -5,7 +5,13 @@
 
 import { centerDisplayLabel, sbfpCenterAliases } from '@/lib/center-aliases'
 import { uniqueSdoCountKey } from '@/lib/sbfp-dropoff-sync'
-import { packsFromAmount, milkTypeLabel, finishedMilkLiters } from '@/lib/sbfp-pack-price'
+import {
+  packsFromAmount,
+  milkTypeLabel,
+  finishedMilkLiters,
+  inferSbfpMilkType,
+  normalizeSbfpMilkType,
+} from '@/lib/sbfp-pack-price'
 import {
   packsForMonth,
   parseSnapshotDate,
@@ -607,6 +613,27 @@ export function formatReportDate(value: unknown): string {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${y}-${m}-${day}`
+}
+
+export const SBFP_MILK_TYPE_FILTER_OPTIONS = [
+  { value: 'ALL', label: 'All Milk Types' },
+  { value: 'PM', label: 'PM (Pasteurized)' },
+  { value: 'SM', label: 'SM (Sterilized)' },
+  { value: 'CM', label: 'CM (Commercial)' },
+] as const
+
+export function resolveRowSbfpMilkType(
+  row: Pick<SbfpReportSourceRow, 'milk_type' | 'sdo'>,
+): 'PM' | 'SM' | 'CM' {
+  return normalizeSbfpMilkType(row.milk_type) || inferSbfpMilkType(row.sdo) || 'PM'
+}
+
+export function rowMatchesSbfpMilkTypeFilter(
+  row: Pick<SbfpReportSourceRow, 'milk_type' | 'sdo'>,
+  filterMilkType: string,
+): boolean {
+  if (!filterMilkType || filterMilkType === 'ALL') return true
+  return resolveRowSbfpMilkType(row) === filterMilkType
 }
 
 export function formatReportMilkType(milkType: unknown): string {
