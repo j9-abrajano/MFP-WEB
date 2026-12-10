@@ -51,6 +51,7 @@ import { SbfpAiAgent } from '@/components/SbfpAiAgent'
 import { CooperativePaymentSummary } from '@/components/CooperativePaymentSummary'
 import { SbfpStatusSnapshotModal } from '@/components/SbfpStatusSnapshotModal'
 import { summarizeCooperativePayments } from '@/lib/cooperative-payments'
+import { formatSpoilagePercentage, sanitizeSpoilagePacks, spoilagePercentage } from '@/lib/sbfp-spoilage'
 import {
   computeLiveStatusBreakdown,
   resolveStatusSnapshotForDate,
@@ -820,6 +821,8 @@ export default function SbfpSpreadsheetReport() {
     let metrics = emptySbfpSenateMetrics()
     let totalAmount = 0
     let totalBeneficiaries = 0
+    let totalSpoilage = 0
+    let totalFullPacks = 0
     const statusCounts: Record<string, number> = {}
     const statusMetrics: Record<string, SbfpSenateMetrics> = {}
 
@@ -828,6 +831,8 @@ export default function SbfpSpreadsheetReport() {
       metrics = addSbfpSenateMetrics(metrics, m)
       totalAmount += Number(r.amount) || 0
       totalBeneficiaries += (Number(r.beneficiaries_pm) || 0) + (Number(r.beneficiaries_sm) || 0) + (Number(r.beneficiaries_cm) || 0)
+      totalSpoilage += sanitizeSpoilagePacks(r.spoilage_packs)
+      totalFullPacks += getViewForSource(r.id)?.full_packs_to_deliver ?? effectivePacksToDeliver(r)
       const effStatus = effectiveSbfpRowStatus(r, statusCutoffOpts)
       const bucket = sbfpStatusBucket(effStatus)
       statusCounts[bucket] = (statusCounts[bucket] || 0) + 1
@@ -887,12 +892,14 @@ export default function SbfpSpreadsheetReport() {
       totalRemainingContract: metrics.remainingContract,
       totalAmount,
       totalBeneficiaries,
+      totalSpoilage,
+      spoilagePct: spoilagePercentage(totalSpoilage, totalFullPacks),
       totalCoops: coopIds.size,
       pctDelivered: metrics.pctDelivered,
       statusCounts,
       statusMetrics,
     }
-  }, [filteredRecords, rowSenate, statusCutoffOpts])
+  }, [filteredRecords, rowSenate, statusCutoffOpts, getViewForSource])
 
   const cooperativePayments = useMemo(() => summarizeCooperativePayments(filteredRecords), [filteredRecords])
   const graphScope = `SBFP SY ${dbYearToSchoolYear(Number(year))} | Center: ${lockedCenter || filterCenter} | Region: ${filterRegion} | Status: ${filterStatus} | Milk type: ${filterMilkType} | Delivery month: ${filterMonth || 'all'} | Delivered packs: ${effectiveDeliveredRange.from} through ${effectiveDeliveredRange.to} | Search: ${searchQuery || 'none'} | Include excluded: ${includeExcluded ? 'yes' : 'no'}. Payments include all recorded payment dates for selected contracts.`
@@ -1389,6 +1396,8 @@ export default function SbfpSpreadsheetReport() {
       'Packs to Deliver',
       'Milk Type',
       'Delivered Packs',
+      'Spoilage',
+      'Spoilage (%)',
       'Remarks'
     ]
 
@@ -1418,6 +1427,8 @@ export default function SbfpSpreadsheetReport() {
           v.packs_to_deliver,
           v.milk_type,
           v.delivered_packs,
+          v.spoilage_packs,
+          v.spoilage_pct != null ? v.spoilage_pct.toFixed(2) : '0.00',
           v.remarks === '—' ? '' : v.remarks,
         ]]
       }),
@@ -1425,7 +1436,7 @@ export default function SbfpSpreadsheetReport() {
   }
 
   // ── Excel styling helpers ──
-  type ColType = 'text' | 'num' | 'cur' | 'pct' | 'dec'
+  type ColType = 'text' | 'num' | 'cur' | 'pct' | 'pct2' | 'dec'
 
   interface TabExportData {
     sheetName: string
@@ -1450,7 +1461,7 @@ export default function SbfpSpreadsheetReport() {
     // Helper: determine default alignment for a column
     const getColAlign = (C: number): 'left' | 'center' | 'right' => {
       const ct = colTypes[C] || 'text'
-      if (ct === 'num' || ct === 'cur' || ct === 'pct' || ct === 'dec') return 'right'
+      if (ct === 'num' || ct === 'cur' || ct === 'pct' || ct === 'pct2' || ct === 'dec') return 'right'
       const hdr = (hdrs[C] || '').trim().toLowerCase()
       if (
         hdr === '#' || hdr === 'no.' || hdr === 'region' || hdr === 'center' ||
@@ -1470,6 +1481,7 @@ export default function SbfpSpreadsheetReport() {
       num: '#,##0',
       cur: '\u20B1#,##0',
       pct: '0.0"%"',
+      pct2: '0.00"%"',
       dec: '#,##0.0',
     }
 
@@ -1646,7 +1658,7 @@ export default function SbfpSpreadsheetReport() {
         'Milk Type', 'Amount (PHP)', 'Mode of Procurement', 'PR Date Received', 'PR Number',
         'ORS Date', 'PO Number', 'Batch', 'Beneficiaries', 'Contract Amount (PHP)',
         'Delivery Start', 'Delivery End', 'Packs to Deliver', 'Delivered Packs',
-        'Remarks',
+        'Spoilage', 'Spoilage (%)', 'Remarks',
       ]
       rows = filteredRecords.flatMap((r, idx) => {
         const v = getViewForSource(r.id)
@@ -1672,15 +1684,18 @@ export default function SbfpSpreadsheetReport() {
           v.delivery_end === '—' ? '' : v.delivery_end,
           v.packs_to_deliver,
           v.delivered_packs,
+          v.spoilage_packs,
+          v.spoilage_pct != null ? Number(v.spoilage_pct.toFixed(2)) : 0,
           v.remarks === '—' ? '' : v.remarks,
         ]]
       })
       rows.push([
         'TOTAL', '', `${stats.count} SDOs`, '', '', `${stats.rowCount} rows`,
         '', stats.totalAmount, '', '', '', '', '', '', stats.totalBeneficiaries,
-        stats.totalContractAmt, '', '', stats.totalPacks, stats.totalDelivered, '',
+        stats.totalContractAmt, '', '', stats.totalPacks, stats.totalDelivered,
+        stats.totalSpoilage, stats.spoilagePct != null ? Number(stats.spoilagePct.toFixed(2)) : 0, '',
       ])
-      colTypes = ['num', 'text', 'text', 'text', 'text', 'text', 'text', 'cur', 'text', 'text', 'text', 'text', 'text', 'text', 'num', 'cur', 'text', 'text', 'num', 'num', 'text']
+      colTypes = ['num', 'text', 'text', 'text', 'text', 'text', 'text', 'cur', 'text', 'text', 'text', 'text', 'text', 'text', 'num', 'cur', 'text', 'text', 'num', 'num', 'num', 'pct2', 'text']
 
     } else if (targetTab === 'monthly_cummulated') {
       sheetName = 'CDP Report'
@@ -2415,13 +2430,15 @@ export default function SbfpSpreadsheetReport() {
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 8px', width: 95, textAlign: 'center', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Delivery End</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 115, textAlign: 'right', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Packs to Deliver</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 115, textAlign: 'right', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Delivered Packs</th>
+                        <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 95, textAlign: 'right', fontWeight: 700, position: 'sticky', top: 0, background: '#fee2e2', color: '#991b1b', zIndex: 5 }}>Spoilage</th>
+                        <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 95, textAlign: 'right', fontWeight: 700, position: 'sticky', top: 0, background: '#fee2e2', color: '#7f1d1d', zIndex: 5 }}>Spoilage %</th>
                         <th style={{ border: '1px solid #cbd5e1', padding: '6px 10px', minWidth: 160, textAlign: 'left', fontWeight: 700, position: 'sticky', top: 0, background: '#e2e8f0', zIndex: 5 }}>Remarks</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredRecords.length === 0 && (
                         <tr>
-                          <td colSpan={21} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                          <td colSpan={23} style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
                             No records found matching the active filters.
                           </td>
                         </tr>
@@ -2488,6 +2505,12 @@ export default function SbfpSpreadsheetReport() {
                             <td style={{ border: '1px solid #cbd5e1', padding: '4px 8px', textAlign: 'right', fontWeight: 700, color: '#065f46', background: delivered > 0 ? '#f0fdf4' : undefined }}>
                               {delivered > 0 ? delivered.toLocaleString() : '—'}
                             </td>
+                            <td style={{ border: '1px solid #cbd5e1', padding: '4px 8px', textAlign: 'right', fontWeight: v.spoilage_packs > 0 ? 700 : 400, color: v.spoilage_packs > 0 ? '#991b1b' : '#475569', background: v.spoilage_packs > 0 ? '#fef2f2' : undefined }}>
+                              {v.spoilage_packs > 0 ? v.spoilage_packs.toLocaleString() : '—'}
+                            </td>
+                            <td style={{ border: '1px solid #cbd5e1', padding: '4px 8px', textAlign: 'right', fontWeight: v.spoilage_pct != null ? 700 : 400, color: v.spoilage_pct != null ? '#991b1b' : '#475569', background: v.spoilage_pct != null ? '#fef2f2' : undefined }}>
+                              {formatSpoilagePercentage(v.spoilage_pct)}
+                            </td>
                             <td style={{ border: '1px solid #cbd5e1', padding: '4px 8px', color: '#475569' }}>{v.remarks}</td>
                           </tr>
                         )
@@ -2517,6 +2540,12 @@ export default function SbfpSpreadsheetReport() {
                           </td>
                           <td style={{ border: '1px solid #93c5fd', padding: '8px', textAlign: 'right', color: '#047857' }}>
                             {stats.totalDelivered.toLocaleString()}
+                          </td>
+                          <td style={{ border: '1px solid #93c5fd', padding: '8px', textAlign: 'right', color: '#991b1b' }}>
+                            {stats.totalSpoilage > 0 ? stats.totalSpoilage.toLocaleString() : '0'}
+                          </td>
+                          <td style={{ border: '1px solid #93c5fd', padding: '8px', textAlign: 'right', color: '#991b1b' }}>
+                            {stats.spoilagePct != null ? formatSpoilagePercentage(stats.spoilagePct) : '0.00%'}
                           </td>
                           <td colSpan={1} style={{ border: '1px solid #93c5fd' }}></td>
                         </tr>

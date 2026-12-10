@@ -12,6 +12,7 @@ import {
   inferSbfpMilkType,
   normalizeSbfpMilkType,
 } from '@/lib/sbfp-pack-price'
+import { sanitizeSpoilagePacks, spoilagePercentage } from '@/lib/sbfp-spoilage'
 import {
   packsForMonth,
   parseSnapshotDate,
@@ -47,6 +48,7 @@ export type SbfpReportSourceRow = SbfpRawMilkRow & {
   delivery_end?: string | null
   packs_to_deliver?: number | null
   packs_delivered?: number | null
+  spoilage_packs?: number | null
   status_of_payment?: string | null
   remarks?: string | null
   supplier_id?: string | null
@@ -668,6 +670,8 @@ export type SbfpReportViewRow = {
   packs_to_deliver: number
   full_packs_to_deliver?: number
   delivered_packs: number
+  spoilage_packs: number
+  spoilage_pct: number | null
   status_of_payment: string
   remarks: string
 }
@@ -707,6 +711,8 @@ export function mapSbfpRowToReportView(
           customPriceOnly: deliveredOpts.customPriceOnly,
         })
       : fullPacksToDeliver
+  const spoilagePacks = sanitizeSpoilagePacks(row.spoilage_packs)
+  const spoilagePct = spoilagePercentage(spoilagePacks, fullPacksToDeliver)
   return {
     source: row,
     region: row.region?.trim() || '—',
@@ -729,6 +735,8 @@ export function mapSbfpRowToReportView(
     packs_to_deliver: packsToDeliver,
     full_packs_to_deliver: fullPacksToDeliver,
     delivered_packs: deliveredPacks,
+    spoilage_packs: spoilagePacks,
+    spoilage_pct: spoilagePct,
     status_of_payment: row.status_of_payment?.trim() || '—',
     remarks: row.remarks?.trim() || '—',
   }

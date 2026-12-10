@@ -27,6 +27,7 @@ import {
   inferSbfpMilkType,
 } from '@/lib/sbfp-pack-price'
 import { composeSdoWithMilkType, sortSbfpEncoderRows, baseSdoName } from '@/lib/sbfp-dropoff-sync'
+import { formatSpoilagePercentage, sanitizeSpoilagePacks, spoilagePercentage } from '@/lib/sbfp-spoilage'
 import { useAsyncTask } from '@/components/loading/AsyncFeedback'
 import { logCenterActivity } from '@/lib/center-activity'
 import { triggerSbfpStatusSnapshotCapture } from '@/lib/sbfp-status-snapshots-client'
@@ -132,7 +133,11 @@ function EditableCell({
   const save = async (override?: any) => {
     const nextVal = override !== undefined ? override : val
     let v: any = nextVal
-    if (type === 'number') v = nextVal === '' || nextVal == null ? null : Number(nextVal)
+    if (type === 'number') {
+      v = field === 'spoilage_packs'
+        ? sanitizeSpoilagePacks(nextVal)
+        : (nextVal === '' || nextVal == null ? null : Number(nextVal))
+    }
     if (type === 'date') v = nextVal === '' || nextVal == null ? null : nextVal
     if (type === 'checkbox') v = Boolean(nextVal)
     if (field === 'sdo') {
@@ -1079,6 +1084,7 @@ export function SbfpCenterTable({
       include_in_report: true,
       packs_to_deliver: 0,
       packs_delivered: 0,
+      spoilage_packs: 0,
       milk_type: 'PM',
       pack_unit_price: null,
       delivery_schedule: `FY ${dbYear}`,
@@ -1317,6 +1323,20 @@ export function SbfpCenterTable({
                     onDelete={deleteSnapDate}
                   />
                 ))}
+                <th
+                  rowSpan={2}
+                  style={{ minWidth: 100, whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'right', background: '#991b1b', color: '#fff' }}
+                  title="Number of spoiled milk packs for this SDO contract"
+                >
+                  Spoilage
+                </th>
+                <th
+                  rowSpan={2}
+                  style={{ minWidth: 100, whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'right', background: '#7f1d1d', color: '#fff' }}
+                  title="Percentage of spoilage relative to Packs to Deliver (Spoilage ÷ Packs to Deliver × 100)"
+                >
+                  Spoilage %
+                </th>
                 {visibleRawMonths.map(m => (
                   <th
                     key={`grp-${m.key}`}
@@ -1540,6 +1560,56 @@ export function SbfpCenterTable({
                         onSave={handleSave}
                       />
                     ))}
+                    {editable
+                      ? <EditableCell
+                          id={r.id}
+                          field="spoilage_packs"
+                          value={r.spoilage_packs ?? 0}
+                          type="number"
+                          align="right"
+                          format={v => (sanitizeSpoilagePacks(v) > 0 ? fmtNum(sanitizeSpoilagePacks(v)) : '—')}
+                          onSave={handleSave}
+                          cellStyle={{
+                            background: 'rgba(220,38,38,0.05)',
+                            color: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? '#991b1b' : undefined,
+                            fontWeight: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? 600 : undefined,
+                          }}
+                          title="Click to enter number of spoiled milk packs"
+                        />
+                      : <td
+                          style={{
+                            textAlign: 'right',
+                            background: 'rgba(220,38,38,0.05)',
+                            color: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? '#991b1b' : undefined,
+                            fontWeight: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? 600 : undefined,
+                          }}
+                        >
+                          {sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? fmtNum(sanitizeSpoilagePacks(r.spoilage_packs)) : '—'}
+                        </td>
+                    }
+                    {(() => {
+                      const spoil = sanitizeSpoilagePacks(r.spoilage_packs)
+                      const targetPacks = Number(r.packs_to_deliver) || 0
+                      const spoilPct = spoilagePercentage(spoil, targetPacks)
+                      const spoilPctLabel = formatSpoilagePercentage(spoilPct)
+                      return (
+                        <td
+                          style={{
+                            textAlign: 'right',
+                            background: 'rgba(220,38,38,0.08)',
+                            color: spoilPct != null ? '#991b1b' : undefined,
+                            fontWeight: spoilPct != null ? 700 : undefined,
+                          }}
+                          title={
+                            spoilPct != null
+                              ? `${spoil.toLocaleString()} spoiled ÷ ${targetPacks.toLocaleString()} packs to deliver = ${spoilPctLabel}`
+                              : 'Enter Spoilage and Packs to Deliver to calculate Spoilage %'
+                          }
+                        >
+                          {spoilPctLabel}
+                        </td>
+                      )
+                    })()}
                     {visibleRawMonths.map((m, mi) => {
                       const monthNum = parseInt(m.key, 10)
                       const priceMap = readMonthlyMap(r.raw_milk_prices)

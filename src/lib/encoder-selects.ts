@@ -27,6 +27,7 @@ export const SBFP_DATA_ENCODER_COLUMNS = [
   'delivery_end',
   'packs_to_deliver',
   'packs_delivered',
+  'spoilage_packs',
   'delivery_snapshots',
   'monthly_packs_delivered',
   'raw_milk_prices',
