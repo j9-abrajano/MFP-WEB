@@ -21,6 +21,7 @@ import {
 import { defaultReportYearString, REPORT_MIN_YEAR, REPORT_YEARS } from '@/lib/app-years'
 import {
   defaultCalendarYearDeliveredPackRange,
+  effectivePacksToDeliver,
   mapSbfpRowToReportView,
   reportCenterFilterOptions,
   reportCenterLabel,
@@ -46,6 +47,11 @@ import {
 import { uniqueSdoCountKey } from '@/lib/sbfp-dropoff-sync'
 import { sbfpNavCenter } from '@/lib/center-aliases'
 import { milkTypeLabel } from '@/lib/sbfp-pack-price'
+import {
+  formatSpoilagePercentage,
+  sanitizeSpoilagePacks,
+  spoilagePercentage,
+} from '@/lib/sbfp-spoilage'
 import { rawMilkUtilizedLiters, packsForMonth } from '@/lib/sbfp-raw-milk'
 import { SbfpAiAgent } from '@/components/SbfpAiAgent'
 import { summarizeCooperativePayments } from '@/lib/cooperative-payments'
@@ -508,6 +514,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
     let metrics = emptySbfpSenateMetrics()
     let totalAmount = 0
     let totalBeneficiaries = 0
+    let totalSpoilage = 0
+    let totalFullPacks = 0
     const statusCounts: Record<string, number> = {}
     const statusMetrics: Record<string, SbfpSenateMetrics> = {}
 
@@ -519,6 +527,10 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
         (Number(r.beneficiaries_pm) || 0) +
         (Number(r.beneficiaries_sm) || 0) +
         (Number(r.beneficiaries_cm) || 0)
+      totalSpoilage += sanitizeSpoilagePacks(r.spoilage_packs)
+      totalFullPacks +=
+        getViewForSource(r.id)?.full_packs_to_deliver ??
+        effectivePacksToDeliver(r, { customPriceOnly: true })
       const effStatus = effectiveSbfpRowStatus(r, statusCutoffOpts)
       const bucket = sbfpStatusBucket(effStatus)
       statusCounts[bucket] = (statusCounts[bucket] || 0) + 1
@@ -552,12 +564,14 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
       totalRemainingContract: metrics.remainingContract,
       totalAmount,
       totalBeneficiaries,
+      totalSpoilage,
+      spoilagePct: spoilagePercentage(totalSpoilage, totalFullPacks),
       totalCoops: coopIds.size,
       pctDelivered: metrics.pctDelivered,
       statusCounts,
       statusMetrics,
     }
-  }, [filteredRecords, rowSenate, statusCutoffOpts])
+  }, [filteredRecords, rowSenate, statusCutoffOpts, getViewForSource])
 
   type InternalGroupAgg = SbfpSenateMetrics & {
     sdoCount: number
@@ -1172,6 +1186,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
           v.delivery_end === '—' ? '' : v.delivery_end,
           v.packs_to_deliver,
           v.delivered_packs,
+          v.spoilage_packs,
+          v.spoilage_pct != null ? Number(v.spoilage_pct.toFixed(2)) : 0,
           v.remarks === '—' ? '' : v.remarks,
         ],
       ]
@@ -1197,6 +1213,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
       '',
       stats.totalPacks,
       stats.totalDelivered,
+      stats.totalSpoilage,
+      stats.spoilagePct != null ? Number(stats.spoilagePct.toFixed(2)) : 0,
       '',
     ])
     return {
@@ -1223,6 +1241,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
         'Delivery End',
         'Packs to Deliver',
         'Delivered Packs',
+        'Spoilage',
+        'Spoilage (%)',
         'Remarks',
       ],
       rows,
@@ -1247,6 +1267,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
         'text',
         'num',
         'num',
+        'num',
+        'pct2',
         'text',
       ],
     }
@@ -2247,8 +2269,17 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                           { label: 'Delivery End', w: 95, align: 'center' as const },
                           { label: 'Packs to Deliver', minW: 115, align: 'right' as const },
                           { label: 'Delivered Packs', minW: 115, align: 'right' as const },
+                          { label: 'Spoilage', minW: 95, align: 'right' as const, bg: '#fee2e2', color: '#991b1b' },
+                          { label: 'Spoilage %', minW: 95, align: 'right' as const, bg: '#fee2e2', color: '#7f1d1d' },
                           { label: 'Remarks', minW: 160, align: 'left' as const },
-                        ].map(col => (
+                        ].map((col: {
+                          label: string
+                          w?: number
+                          minW?: number
+                          align: 'left' | 'center' | 'right'
+                          bg?: string
+                          color?: string
+                        }) => (
                           <th
                             key={col.label}
                             style={{
@@ -2260,7 +2291,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                               fontWeight: 700,
                               position: 'sticky',
                               top: 0,
-                              background: '#e2e8f0',
+                              background: col.bg || '#e2e8f0',
+                              color: col.color,
                               zIndex: 5,
                             }}
                           >
@@ -2273,7 +2305,7 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                       {filteredRecords.length === 0 && (
                         <tr>
                           <td
-                            colSpan={21}
+                            colSpan={23}
                             style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}
                           >
                             No records found matching the active filters.
@@ -2492,6 +2524,30 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                             <td
                               style={{
                                 border: '1px solid #cbd5e1',
+                                padding: '4px 8px',
+                                textAlign: 'right',
+                                fontWeight: v.spoilage_packs > 0 ? 700 : 400,
+                                color: v.spoilage_packs > 0 ? '#991b1b' : '#475569',
+                                background: v.spoilage_packs > 0 ? '#fef2f2' : undefined,
+                              }}
+                            >
+                              {v.spoilage_packs > 0 ? v.spoilage_packs.toLocaleString() : '—'}
+                            </td>
+                            <td
+                              style={{
+                                border: '1px solid #cbd5e1',
+                                padding: '4px 8px',
+                                textAlign: 'right',
+                                fontWeight: v.spoilage_pct != null ? 700 : 400,
+                                color: v.spoilage_pct != null ? '#991b1b' : '#475569',
+                                background: v.spoilage_pct != null ? '#fef2f2' : undefined,
+                              }}
+                            >
+                              {formatSpoilagePercentage(v.spoilage_pct)}
+                            </td>
+                            <td
+                              style={{
+                                border: '1px solid #cbd5e1',
                                 padding: '4px 6px',
                                 textAlign: 'center',
                               }}
@@ -2569,6 +2625,28 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                             }}
                           >
                             {stats.totalDelivered.toLocaleString()}
+                          </td>
+                          <td
+                            style={{
+                              border: '1px solid #93c5fd',
+                              padding: '8px',
+                              textAlign: 'right',
+                              color: '#991b1b',
+                            }}
+                          >
+                            {stats.totalSpoilage > 0 ? stats.totalSpoilage.toLocaleString() : '0'}
+                          </td>
+                          <td
+                            style={{
+                              border: '1px solid #93c5fd',
+                              padding: '8px',
+                              textAlign: 'right',
+                              color: '#991b1b',
+                            }}
+                          >
+                            {stats.spoilagePct != null
+                              ? formatSpoilagePercentage(stats.spoilagePct)
+                              : '0.00%'}
                           </td>
                           <td colSpan={1} style={{ border: '1px solid #93c5fd' }} />
                         </tr>

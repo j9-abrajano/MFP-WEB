@@ -40,6 +40,11 @@ import {
 } from '@/lib/sbfp-pack-price'
 import { baseSdoName, composeSdoWithMilkType } from '@/lib/sbfp-dropoff-sync'
 import { nextIncrementedName } from '@/lib/next-incremented-name'
+import {
+  formatSpoilagePercentage,
+  sanitizeSpoilagePacks,
+  spoilagePercentage,
+} from '@/lib/sbfp-spoilage'
 
 function rawMilkRow(r: ProgramProcurementRow): SbfpRawMilkRow {
   return r as unknown as SbfpRawMilkRow
@@ -536,7 +541,7 @@ export function ProgramProcurementTable({
   }
 
   const colSpan =
-    19 + snapDates.length + visibleRawMonths.length * 3 + 3 + payDates.length + (editable ? 1 : 0)
+    21 + snapDates.length + visibleRawMonths.length * 3 + 3 + payDates.length + (editable ? 1 : 0)
 
   // Sticky: first 4 columns (In Report? + Status + Province/Area + Region).
   const stickyTh = (left: number, width: number, edge = false, z = 20): CSSProperties => ({
@@ -657,6 +662,20 @@ export function ProgramProcurementTable({
                   onDelete={deleteSnapDate}
                 />
               ))}
+              <th
+                rowSpan={2}
+                style={{ minWidth: 100, whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'right', background: '#991b1b', color: '#fff' }}
+                title={`Number of spoiled milk packs for this ${areaColumnLabel} contract`}
+              >
+                Spoilage
+              </th>
+              <th
+                rowSpan={2}
+                style={{ minWidth: 100, whiteSpace: 'normal', lineHeight: 1.2, textAlign: 'right', background: '#7f1d1d', color: '#fff' }}
+                title="Percentage of spoilage relative to Packs to Deliver (Spoilage ÷ Packs to Deliver × 100)"
+              >
+                Spoilage %
+              </th>
               {visibleRawMonths.map(m => (
                 <th
                   key={`grp-${m.key}`}
@@ -1002,6 +1021,58 @@ export function ProgramProcurementTable({
                       onSave={handleSave}
                     />
                   ))}
+                  {editable ? (
+                    <ProcEditableCell
+                      table={PROC_TABLE}
+                      id={r.id}
+                      field="spoilage_packs"
+                      value={r.spoilage_packs ?? 0}
+                      type="number"
+                      align="right"
+                      format={v => (sanitizeSpoilagePacks(v) > 0 ? fmtNum(sanitizeSpoilagePacks(v)) : '—')}
+                      onSave={handleSave}
+                      cellStyle={{
+                        background: 'rgba(220,38,38,0.05)',
+                        color: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? '#991b1b' : undefined,
+                        fontWeight: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? 600 : undefined,
+                      }}
+                      title="Click to enter number of spoiled milk packs"
+                    />
+                  ) : (
+                    <td
+                      style={{
+                        textAlign: 'right',
+                        background: 'rgba(220,38,38,0.05)',
+                        color: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? '#991b1b' : undefined,
+                        fontWeight: sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? 600 : undefined,
+                      }}
+                    >
+                      {sanitizeSpoilagePacks(r.spoilage_packs) > 0 ? fmtNum(sanitizeSpoilagePacks(r.spoilage_packs)) : '—'}
+                    </td>
+                  )}
+                  {(() => {
+                    const spoil = sanitizeSpoilagePacks(r.spoilage_packs)
+                    const targetPacks = Number(r.packs_to_deliver) || 0
+                    const spoilPct = spoilagePercentage(spoil, targetPacks)
+                    const spoilPctLabel = formatSpoilagePercentage(spoilPct)
+                    return (
+                      <td
+                        style={{
+                          textAlign: 'right',
+                          background: 'rgba(220,38,38,0.08)',
+                          color: spoilPct != null ? '#991b1b' : undefined,
+                          fontWeight: spoilPct != null ? 700 : undefined,
+                        }}
+                        title={
+                          spoilPct != null
+                            ? `${spoil.toLocaleString()} spoiled ÷ ${targetPacks.toLocaleString()} packs to deliver = ${spoilPctLabel}`
+                            : 'Enter Spoilage and Packs to Deliver to calculate Spoilage %'
+                        }
+                      >
+                        {spoilPctLabel}
+                      </td>
+                    )
+                  })()}
                   {visibleRawMonths.map(m => {
                     const monthNum = parseInt(m.key, 10)
                     const priceMap = readMonthlyMap(r.raw_milk_prices)

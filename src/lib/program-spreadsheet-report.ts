@@ -227,6 +227,7 @@ export function normalizeProgramProcurementRows(
       delivery_end: toDateStr(r.delivery_end),
       packs_to_deliver: r.packs_to_deliver ?? null,
       packs_delivered: r.packs_delivered ?? null,
+      spoilage_packs: r.spoilage_packs ?? 0,
       status_of_payment: r.status_of_payment ?? null,
       remarks: r.remarks ?? null,
       supplier_id: r.supplier_id ?? null,
@@ -363,7 +364,7 @@ export async function fetchProgramReportRowsForYears(
   )
 }
 
-export type ColType = 'text' | 'num' | 'cur' | 'pct' | 'dec'
+export type ColType = 'text' | 'num' | 'cur' | 'pct' | 'pct2' | 'dec'
 
 export interface TabExportData {
   sheetName: string
@@ -447,7 +448,7 @@ function buildStyledSheet(
 
   const getColAlign = (C: number): 'left' | 'center' | 'right' => {
     const ct = colTypes[C] || 'text'
-    if (ct === 'num' || ct === 'cur' || ct === 'pct' || ct === 'dec') return 'right'
+    if (ct === 'num' || ct === 'cur' || ct === 'pct' || ct === 'pct2' || ct === 'dec') return 'right'
     const hdr = (hdrs[C] || '').trim().toLowerCase()
     if (
       hdr === '#' ||
@@ -471,6 +472,7 @@ function buildStyledSheet(
     num: '#,##0',
     cur: '\u20B1#,##0',
     pct: '0.0"%"',
+    pct2: '0.00"%"',
     dec: '#,##0.0',
   }
 
@@ -517,6 +519,8 @@ function buildStyledSheet(
           totalFontColor = '1E40AF'
         } else if (hdr === 'coops') {
           totalFontColor = '0F766E'
+        } else if (hdr.includes('spoilage')) {
+          totalFontColor = '991B1B'
         }
         cell.s = {
           font: { bold: true, color: { rgb: totalFontColor }, sz: 10.5, name: 'Calibri' },
@@ -555,6 +559,9 @@ function buildStyledSheet(
           } else if (hdr === 'failed') {
             cellFontColor = 'B91C1C'
             isBold = true
+          } else if (hdr.includes('spoilage')) {
+            cellFontColor = '991B1B'
+            isBold = true
           }
         }
         cell.s = {
@@ -579,7 +586,7 @@ function buildStyledSheet(
     let minW = 10
     if (ct === 'cur') minW = 15
     else if (ct === 'num') minW = 11
-    else if (ct === 'pct') minW = 11
+    else if (ct === 'pct' || ct === 'pct2') minW = 11
     else if (ct === 'dec') minW = 14
     let max = (hdrs[C] || '').length
     for (let R = range.s.r; R <= range.e.r; R++) {

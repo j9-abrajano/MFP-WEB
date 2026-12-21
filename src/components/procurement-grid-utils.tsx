@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Trash2 } from 'lucide-react'
 import { Spinner } from '@/components/loading/Spinner'
 import { formatDeliveredAsOf, parseSnapshotDate, toDateInputValue } from '@/lib/sbfp-raw-milk'
+import { sanitizeSpoilagePacks } from '@/lib/sbfp-spoilage'
 
 function CellSavingOverlay({ show }: { show: boolean }) {
   if (!show) return null
@@ -56,7 +57,13 @@ export function ProcEditableCell({
   const save = async (override?: any) => {
     const nextVal = override !== undefined ? override : val
     let v: any = nextVal
-    if (type === 'number') v = nextVal === '' || nextVal == null ? null : Number(nextVal)
+    if (type === 'number') {
+      v = field === 'spoilage_packs'
+        ? sanitizeSpoilagePacks(nextVal)
+        : nextVal === '' || nextVal == null
+          ? null
+          : Number(nextVal)
+    }
     if (type === 'date') v = nextVal === '' || nextVal == null ? null : nextVal
     if (type === 'checkbox') v = Boolean(nextVal)
     if (v === value || (v == null && (value == null || value === ''))) {

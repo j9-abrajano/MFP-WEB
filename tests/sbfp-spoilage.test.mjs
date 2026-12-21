@@ -9,6 +9,7 @@ const {
 } = load('src/lib/sbfp-spoilage.ts')
 
 const { mapSbfpRowToReportView } = load('src/lib/sbfp-report-sync.ts')
+const { normalizeProgramProcurementRows } = load('src/lib/program-spreadsheet-report.ts')
 
 test('sanitizeSpoilagePacks clamps empty, negative, and non-finite inputs to non-negative integers', () => {
   assert.equal(sanitizeSpoilagePacks(null), 0)
@@ -71,4 +72,56 @@ test('mapSbfpRowToReportView exposes spoilage_packs and computes spoilage_pct ag
   assert.equal(rangeView.packs_to_deliver, 100_718)
   assert.equal(rangeView.spoilage_packs, 100)
   assert.equal(formatSpoilagePercentage(rangeView.spoilage_pct), '0.05%')
+})
+
+test('normalizeProgramProcurementRows forwards spoilage_packs for dswd, lds, lgu, and others with custom pack pricing', () => {
+  const programs = [
+    { program: 'dswd', id: 'dswd-1', label: 'Batangas - PM', amount: 150_000, pack_unit_price: 25, spoilage_packs: 120 },
+    { program: 'lds', id: 'lds-1', label: 'Lanao del Sur - SM', packs_to_deliver: 10_000, spoilage_packs: -5 },
+    { program: 'lgu', id: 'lgu-1', label: 'Makati - PM', packs_to_deliver: 5_000, spoilage_packs: null },
+    { program: 'others', id: 'oth-1', label: 'NGO Area - CM', amount: 80_000, pack_unit_price: 40, spoilage_packs: 50 },
+  ]
+
+  const sourceRows = normalizeProgramProcurementRows(programs, [])
+  const byId = new Map(sourceRows.map(r => [r.id, r]))
+
+  // DSWD: amount 150,000 / 25 = 6,000 packs -> 120 / 6,000 = 2.00%
+  const dswdView = mapSbfpRowToReportView(byId.get('dswd-1'), {
+    deliveredFromIso: '2026-01-01',
+    deliveredToIso: '2026-12-31',
+    dbYear: 2026,
+    customPriceOnly: true,
+  })
+  assert.equal(dswdView.spoilage_packs, 120)
+  assert.equal(formatSpoilagePercentage(dswdView.spoilage_pct), '2.00%')
+
+  // LDS: negative clamps to 0 -> '—'
+  const ldsView = mapSbfpRowToReportView(byId.get('lds-1'), {
+    deliveredFromIso: '2026-01-01',
+    deliveredToIso: '2026-12-31',
+    dbYear: 2026,
+    customPriceOnly: true,
+  })
+  assert.equal(ldsView.spoilage_packs, 0)
+  assert.equal(formatSpoilagePercentage(ldsView.spoilage_pct), '—')
+
+  // LGU: null defaults to 0 -> '—'
+  const lguView = mapSbfpRowToReportView(byId.get('lgu-1'), {
+    deliveredFromIso: '2026-01-01',
+    deliveredToIso: '2026-12-31',
+    dbYear: 2026,
+    customPriceOnly: true,
+  })
+  assert.equal(lguView.spoilage_packs, 0)
+  assert.equal(formatSpoilagePercentage(lguView.spoilage_pct), '—')
+
+  // Others: amount 80,000 / 40 = 2,000 packs -> 50 / 2,000 = 2.50%
+  const othersView = mapSbfpRowToReportView(byId.get('oth-1'), {
+    deliveredFromIso: '2026-01-01',
+    deliveredToIso: '2026-12-31',
+    dbYear: 2026,
+    customPriceOnly: true,
+  })
+  assert.equal(othersView.spoilage_packs, 50)
+  assert.equal(formatSpoilagePercentage(othersView.spoilage_pct), '2.50%')
 })

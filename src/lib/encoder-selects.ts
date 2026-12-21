@@ -77,6 +77,7 @@ export const PROGRAM_PROCUREMENT_ENCODER_COLUMNS = [
   'contract_amount',
   'packs_to_deliver',
   'packs_delivered',
+  'spoilage_packs',
   'milk_type',
   'mode_of_procurement',
   'delivery_start',

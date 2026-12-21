@@ -34,6 +34,7 @@ export type ProgramProcurementRow = {
   contract_amount?: number | null
   packs_to_deliver?: number | null
   packs_delivered?: number | null
+  spoilage_packs?: number | null
   milk_type?: string | null
   mode_of_procurement?: string | null
   delivery_start?: string | Date | null
