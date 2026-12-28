@@ -8,7 +8,6 @@ import {
   BookmarkPlus,
   Check,
   Copy,
-  Download,
   FileSpreadsheet,
   LayoutGrid,
   PanelRightClose,
@@ -21,7 +20,6 @@ import {
   computePivot,
   formatPivotValue,
   getDrilldownRows,
-  matrixToCsv,
   matrixToTsv,
   PIVOT_SHOW_AS_LABELS,
   pivotResultToMatrix,
@@ -200,18 +198,6 @@ export function PivotGenerateWorkspace({
     writePresets(source, next)
   }
 
-  function handleExportCsv() {
-    const matrix = pivotResultToMatrix(pivotResult, config, sourceDef.fields)
-    const csv = matrixToCsv(matrix)
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `pivot_${source}_${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   async function handleCopyTsv() {
     const matrix = pivotResultToMatrix(pivotResult, config, sourceDef.fields)
     const tsv = matrixToTsv(matrix)
@@ -350,10 +336,6 @@ export function PivotGenerateWorkspace({
           <button type="button" className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem' }} onClick={handleCopyTsv}>
             {copied ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
             {copied ? 'Copied!' : 'Copy TSV'}
-          </button>
-          <button type="button" className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem' }} onClick={handleExportCsv}>
-            <Download size={14} />
-            CSV
           </button>
           <button
             type="button"

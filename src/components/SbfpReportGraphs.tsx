@@ -7,7 +7,9 @@ import { SbfpReportChartVisual } from './SbfpReportChartVisuals'
 import styles from './SbfpReportGraphs.module.css'
 
 export function SbfpGraphModeToggle({ enabled, onChange }: { enabled: boolean; onChange: (enabled: boolean) => void }) {
-  return <button type="button" role="switch" aria-checked={enabled} aria-label="Graph mode for SBFP tabs 1 to 8" className="btn btn-outline no-print"
+  return <button type="button" role="switch" aria-checked={enabled} aria-label="Graph mode for SBFP tabs 1 to 8"
+    className={`btn ${enabled ? 'btn-primary' : 'btn-outline'} no-print`}
+    style={{ fontSize: '0.78rem', padding: '0.45rem 0.8rem' }}
     onClick={() => onChange(!enabled)}><span aria-hidden="true">▥</span> Graph mode: {enabled ? 'ON' : 'OFF'}</button>
 }
 
@@ -55,19 +57,19 @@ function GraphCard({ graph, rows }: { graph: ReportGraph; rows: ReportGraphRow[]
       <div className={styles.chartScroll}><div style={{ height: chartHeight, minWidth: 520 }}>
         <ResponsiveContainer width="100%" height="100%">
           {line ? <LineChart data={data} margin={{ top: 18, right: 25, bottom: 20, left: 20 }} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" />
-            {graph.kind === 'step' ? <XAxis dataKey="timestamp" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={value => new Date(Number(value)).toISOString().slice(0, 10)} /> : <XAxis dataKey="label" />}
-            <YAxis domain={[0, 'auto']} tickFormatter={value => compact(Number(value))} /><Tooltip content={tooltip} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            {graph.kind === 'step' ? <XAxis dataKey="timestamp" type="number" scale="time" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11, fill: '#475569' }} tickFormatter={value => new Date(Number(value)).toISOString().slice(0, 10)} /> : <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} />}
+            <YAxis domain={[0, 'auto']} tick={{ fontSize: 11, fill: '#475569' }} tickFormatter={value => compact(Number(value))} /><Tooltip content={tooltip} />
             {graph.reference != null && <ReferenceLine y={graph.reference} ifOverflow="extendDomain" stroke="#475569" strokeDasharray="4 4" label="Current target" />}
             {series.map(item => <Line key={item.key} type={graph.kind === 'step' ? 'stepAfter' : 'linear'} dataKey={item.key} name={item.label} stroke={item.dotsOnly ? 'transparent' : item.color} strokeDasharray={item.dashed ? '5 4' : undefined} connectNulls={false} isAnimationActive={false} strokeWidth={2.5} dot={{ r: 4, fill: item.color, stroke: item.color }} />)}
           </LineChart> : <BarChart data={data} layout={graph.kind === 'columns' ? 'horizontal' : 'vertical'} stackOffset="sign" margin={{ top: 12, right: 70, bottom: 15, left: 8 }} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" />
-            {graph.kind === 'columns' ? <><XAxis type="category" dataKey="label" /><YAxis type="number" domain={[0, 'auto']} width={85} tickFormatter={value => `${graph.unit === 'PHP' ? '₱' : ''}${compact(Number(value))}`} /></> : <>
-              <XAxis type="number" domain={[Math.min(0, ...rows.flatMap(row => Object.values(row.values).filter((value): value is number => value != null))), graph.unit === '%' ? (maximum: number) => Math.max(100, maximum) : 'auto']} tickFormatter={value => `${graph.unit === 'PHP' ? '₱' : ''}${compact(Number(value))}${graph.unit === '%' ? '%' : ''}`} />
-              <YAxis type="category" dataKey="label" width={190} tick={{ fontSize: 11 }} interval={0} tickFormatter={value => String(value).length > 30 ? `${String(value).slice(0, 29)}…` : String(value)} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            {graph.kind === 'columns' ? <><XAxis type="category" dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} /><YAxis type="number" domain={[0, 'auto']} width={85} tick={{ fontSize: 11, fill: '#475569' }} tickFormatter={value => `${graph.unit === 'PHP' ? '₱' : ''}${compact(Number(value))}`} /></> : <>
+              <XAxis type="number" domain={[Math.min(0, ...rows.flatMap(row => Object.values(row.values).filter((value): value is number => value != null))), graph.unit === '%' ? (maximum: number) => Math.max(100, maximum) : 'auto']} tick={{ fontSize: 11, fill: '#475569' }} tickFormatter={value => `${graph.unit === 'PHP' ? '₱' : ''}${compact(Number(value))}${graph.unit === '%' ? '%' : ''}`} />
+              <YAxis type="category" dataKey="label" width={190} tick={{ fontSize: 11, fill: '#334155' }} interval={0} tickFormatter={value => String(value).length > 30 ? `${String(value).slice(0, 29)}…` : String(value)} />
             </>}
             <Tooltip content={tooltip} />{graph.reference != null && <ReferenceLine x={graph.reference} stroke="#475569" strokeDasharray="4 4" label={`${graph.reference}% target`} />}
-            {series.map(item => <Bar key={item.key} dataKey={item.key} name={item.label} fill={item.color} stackId={graph.stacked ? 'progress' : undefined} isAnimationActive={false} maxBarSize={25} />)}
+            {series.map(item => <Bar key={item.key} dataKey={item.key} name={item.label} fill={item.color} stackId={graph.stacked ? 'progress' : undefined} radius={graph.stacked ? undefined : graph.kind === 'columns' ? [4, 4, 0, 0] : [0, 4, 4, 0]} isAnimationActive={false} maxBarSize={25} />)}
           </BarChart>}
         </ResponsiveContainer>
       </div></div></>}

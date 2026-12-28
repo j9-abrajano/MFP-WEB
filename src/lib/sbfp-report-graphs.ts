@@ -27,7 +27,7 @@ export interface ReportGraph {
   center?: { value: string; label: string }
   unavailableReason?: string
 }
-export const GRAPH_COLORS = { paid: '#15803d', remaining: '#d97706', delivered: '#2563eb', pending: '#94a3b8', extra: '#9333ea', adjustment: '#be123c' }
+export const GRAPH_COLORS = { paid: '#16a34a', remaining: '#f5a623', delivered: '#162d55', pending: '#cbd5e1', extra: '#7c3aed', adjustment: '#dc2626' }
 
 export function graphNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null

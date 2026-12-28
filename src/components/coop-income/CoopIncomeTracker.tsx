@@ -24,7 +24,6 @@ import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
-  Download,
   Edit2,
   FileSpreadsheet,
   Milk,
@@ -46,7 +45,6 @@ import {
   formatPhp,
   formatWeekRange,
   getCoopRegions,
-  matrixToCsv,
   missingCoopsToMatrix,
   MONTH_OPTIONS,
   normalizeToMonday,
@@ -461,23 +459,6 @@ export function CoopIncomeTracker({
     }
   }
 
-  function handleExportCsv() {
-    const matrix =
-      activeTab === 'entries'
-        ? coopEntriesToMatrix(filteredEntries)
-        : activeTab === 'missing'
-          ? missingCoopsToMatrix(missingCoops)
-          : coopSummaryToMatrix(coopSummary)
-    const csv = matrixToCsv(matrix)
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `coop_income_${activeTab}_${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   async function handleExportXlsx() {
     setExporting(true)
     try {
@@ -520,9 +501,6 @@ export function CoopIncomeTracker({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
-          <button type="button" className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem' }} onClick={handleExportCsv}>
-            <Download size={14} /> CSV
-          </button>
           <button
             type="button"
             className="btn btn-outline"

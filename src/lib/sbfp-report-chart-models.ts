@@ -4,7 +4,7 @@ import { MAJOR_INDICATORS, HISTORICAL_ACCOMPLISHMENTS, HISTORICAL_SCHOOL_YEARS, 
 import { GRAPH_COLORS, cdpGraphData, milkProcurementRows, graphFormat, progressGraph, progressGraphRow, graphNumber, recordedMonthlyMap, type GraphUnit, type ReportGraph, type ReportGraphRow } from '@/lib/sbfp-report-graphs'
 import { toDateInputValue } from '@/lib/sbfp-raw-milk'
 
-const PALETTE = ['#2563eb', '#15803d', '#9333ea', '#d97706', '#0891b2', '#be123c', '#64748b']
+const PALETTE = ['#162d55', '#f5a623', '#0ea5e9', '#16a34a', '#7c3aed', '#dc2626', '#64748b']
 const RATE_SERIES = [{ key: 'delivery', label: 'Delivery rate', color: GRAPH_COLORS.delivered }, { key: 'payment', label: 'Disbursement rate', color: GRAPH_COLORS.paid }]
 const RATE_NOTE = 'Delivery and disbursement are separate rates. Missing or zero denominators have no rate. Values above 100% and negative adjustments remain visible; timing differences do not establish lateness.'
 
@@ -43,7 +43,7 @@ export function implementationGraphs(payments: CooperativePayments, buckets: Arr
   return [{ ...progressGraph('Cooperatives that received payment', 'PHP', rows, true, true),
     note: `Only cooperatives with positive net recorded payments. Delivery filters select contracts; payments include all recorded payment dates. Fully paid requires every selected contract to be settled. ${payments.unknownContractCount} cooperative(s) have missing contract amounts. ${payments.unassignedCount} paid contract(s) without an assigned cooperative total ${graphFormat(payments.unassignedPaid, 'PHP')} and are excluded from these bars.` },
   { title: `Implementation status — ${measure === 'sdoCount' ? 'SDOs' : measure === 'contractAmt' ? 'contracted amount' : 'undelivered volume'}`, kind: measure === 'sdoCount' ? 'waffle' : 'dot', unit: measure === 'contractAmt' ? 'PHP' : measure === 'undeliveredL' ? 'L' : 'count',
-    rows: buckets.map((row, index) => ({ id: row.label, label: row.label, color: PALETTE[index % PALETTE.length], values: { value: row[measure] } })), series: [{ key: 'value', label: measure === 'sdoCount' ? 'Unique SDOs' : measure === 'contractAmt' ? 'Contracted amount' : 'Undelivered volume', color: '#6366f1' }],
+    rows: buckets.map((row, index) => ({ id: row.label, label: row.label, color: PALETTE[index % PALETTE.length], values: { value: row[measure] } })), series: [{ key: 'value', label: measure === 'sdoCount' ? 'Unique SDOs' : measure === 'contractAmt' ? 'Contracted amount' : 'Undelivered volume', color: '#162d55' }],
     note: 'Each waffle square represents one unique SDO using the whole-SDO hierarchy status. Financial and volume selections use a dot plot and each contract’s own procurement status, matching the table.' }]
 }
 export function distributionGraphs(rows: Array<SbfpSenateMetrics & { label: string; beneficiaries: number; sdoCount: number }>, type: 'region' | 'center'): ReportGraph[] {

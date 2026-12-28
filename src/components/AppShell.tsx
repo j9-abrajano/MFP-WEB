@@ -23,7 +23,9 @@ export function AppShell({
     pathname === '/pivot-generate' ||
     pathname.startsWith('/pivot-generate/') ||
     pathname === '/coop-income' ||
-    pathname.startsWith('/coop-income/')
+    pathname.startsWith('/coop-income/') ||
+    pathname === '/reports/sbfp-narrative' ||
+    pathname.startsWith('/reports/sbfp-narrative/')
 
   const isCoopBlockedRoute =
     userRole === 'cooperative' &&

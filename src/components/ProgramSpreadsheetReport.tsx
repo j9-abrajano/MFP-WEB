@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
   Printer,
-  Download,
   Filter,
   Search,
   RotateCcw,
@@ -62,7 +61,6 @@ import {
   type MajorTargetsBySchoolYear,
 } from '@/lib/sbfp-major-accomplishments'
 import {
-  downloadCsvFile,
   exportMultiTabWorkbook,
   exportSingleTabWorkbook,
   fetchProgramReportRowsForYear,
@@ -1274,15 +1272,6 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
     }
   }
 
-  const exportToCSV = () => {
-    const data = getTabExportData(activeTab)
-    if (filteredRecords.length === 0 && activeTab !== 'major_accomplishments') {
-      alert('No data to export.')
-      return
-    }
-    downloadCsvFile(data.filename.replace(/\.xlsx$/i, '.csv'), data.headers, data.rows)
-  }
-
   const exportToExcel = async (targetTab?: ProgramReportTab) => {
     const tab = targetTab || activeTab
     if (filteredRecords.length === 0 && tab !== 'major_accomplishments') {
@@ -1613,29 +1602,6 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
               }}
             >
               <RotateCcw size={13} /><span className="report-action-label">Reset</span><span className="report-action-short-label">Reset</span>
-            </button>
-
-            <button
-              className="report-action-button"
-              aria-label="Export as CSV"
-              onClick={exportToCSV}
-              style={{
-                height: 34,
-                padding: '0 1rem',
-                borderRadius: 6,
-                border: '1px solid #059669',
-                background: '#10b981',
-                color: '#ffffff',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-              }}
-            >
-              <Download size={15} /><span className="report-action-label">Export as .CSV</span><span className="report-action-short-label">CSV</span>
             </button>
 
             <button

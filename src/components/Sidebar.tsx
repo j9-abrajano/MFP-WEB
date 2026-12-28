@@ -41,6 +41,15 @@ const reportItems = [
   { href: '/reports/summary-dswd',   icon: HeartHandshake, label: 'Summary DSWD' },
 ]
 
+const sectionHeaderStyle: React.CSSProperties = {
+  padding: '0.85rem 1.25rem 0.35rem',
+  fontSize: '0.62rem',
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  letterSpacing: '0.08em',
+  color: '#475569',
+}
+
 export default function Sidebar({ userRole, userCenter, userName, cooperativeName }: {
   userRole: string
   userCenter: string
@@ -165,16 +174,7 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
         })}
 
         {!isCollapsed && (
-          <div
-            style={{
-              padding: '0.75rem 1.25rem 0.35rem',
-              fontSize: '0.62rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-              color: '#475569',
-            }}
-          >
+          <div style={sectionHeaderStyle}>
             Program monitoring
           </div>
         )}
@@ -204,48 +204,10 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
           )
         })}
 
-        {/* ── Reports Group ── */}
         {!isCollapsed && (
-          <>
-            <button
-              onClick={() => setReportsOpen(o => !o)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '0.625rem',
-                width: '100%', padding: '0.6rem 1.25rem',
-                background: isInReports ? 'rgba(245,158,11,0.12)' : 'transparent',
-                border: 'none', cursor: 'pointer', color: isInReports ? 'var(--gold)' : '#94a3b8',
-                fontSize: '0.82rem', fontWeight: 600, textAlign: 'left',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <FileBarChart2 size={16} />
-              <span style={{ flex: 1 }}>Reports</span>
-              {reportsOpen
-                ? <ChevronDown size={14} />
-                : <ChevronRight size={14} />}
-            </button>
-
-            {reportsOpen && (
-              <div style={{ paddingLeft: '0.75rem' }}>
-                {visibleReportItems.map(item => {
-                  const Icon = item.icon
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`sidebar-link ${isActive ? 'active' : ''}`}
-                      style={{ fontSize: '0.78rem', paddingLeft: '0.75rem' }}
-                    >
-                      <Icon size={14} />
-                      <span>{item.label}</span>
-                      {isActive && <ChevronRight size={12} style={{ marginLeft: 'auto' }} />}
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
-          </>
+          <div style={sectionHeaderStyle}>
+            Analytics &amp; tools
+          </div>
         )}
 
         <Link
@@ -268,17 +230,60 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
           </Link>
         )}
 
-        {/* Collapsed: show report icons */}
-        {isCollapsed && userRole !== 'viewer' && visibleMonitoringItems.map(item => {
-          const Icon = item.icon
-          const isActive = pathname.startsWith(`/monitoring/${item.program}`)
-          return (
-            <Link key={item.program} href={item.href} className={`sidebar-link ${isActive ? 'active' : ''}`}>
-              <Icon size={16} />
-            </Link>
-          )
-        })}
+        {/* ── Reports Group ── */}
+        {!isCollapsed && (
+          <div
+            style={{
+              marginTop: '0.5rem',
+              paddingTop: '0.4rem',
+              borderTop: '1px solid rgba(255,255,255,0.06)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setReportsOpen(o => !o)}
+              className="sidebar-link"
+              aria-expanded={reportsOpen}
+              style={{
+                width: 'calc(100% - 1.5rem)',
+                border: 'none',
+                cursor: 'pointer',
+                textAlign: 'left',
+                background: isInReports ? 'rgba(245,158,11,0.14)' : 'transparent',
+                color: isInReports ? 'var(--gold)' : undefined,
+              }}
+            >
+              <FileBarChart2 size={16} />
+              <span style={{ flex: 1 }}>Reports</span>
+              {reportsOpen
+                ? <ChevronDown size={14} />
+                : <ChevronRight size={14} />}
+            </button>
 
+            {reportsOpen && (
+              <div style={{ paddingLeft: '0.75rem' }}>
+                {visibleReportItems.map(item => {
+                  const Icon = item.icon
+                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`sidebar-link ${isActive ? 'active' : ''}`}
+                      style={{ fontSize: '0.82rem', padding: '0.55rem 0.9rem' }}
+                    >
+                      <Icon size={15} />
+                      <span>{item.label}</span>
+                      {isActive && <ChevronRight size={12} style={{ marginLeft: 'auto' }} />}
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Collapsed: show report icons */}
         {isCollapsed && visibleReportItems.map(item => {
           const Icon = item.icon
           const isActive = pathname === item.href

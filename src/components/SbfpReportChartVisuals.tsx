@@ -46,7 +46,7 @@ function Heatmap({ graph, rows }: Props) {
   function cell(value: number | null) {
     if (value == null) return { background: '#f1f5f9', color: '#475569' }
     if (value < 0 || value > 100) return { background: '#fef3c7', color: '#78350f', border: '2px solid #b45309' }
-    return value >= 75 ? { background: '#1e40af', color: 'white' } : value >= 50 ? { background: '#93c5fd', color: '#172554' } : value >= 25 ? { background: '#dbeafe', color: '#172554' } : { background: '#eff6ff', color: '#172554' }
+    return value >= 75 ? { background: '#162d55', color: 'white' } : value >= 50 ? { background: '#3b6db3', color: 'white' } : value >= 25 ? { background: '#bfdbfe', color: '#0f172a' } : { background: '#eff6ff', color: '#0f172a' }
   }
   return <>
     <p className={styles.note}>Common scale: 0–&lt;25%, 25–&lt;50%, 50–&lt;75%, 75–100% (light to dark blue). Amber outlines mark values outside 0–100%; gray means unavailable.</p>
@@ -99,7 +99,7 @@ function Scatter({ graph, rows }: Props) {
       <text x="330" y="365" textAnchor="middle" fontSize="12">{horizontal.label} (%)</text>
       <text transform="translate(15 170) rotate(-90)" textAnchor="middle" fontSize="12">{vertical.label} (%)</text>
       {valid.map((row, index) => <g key={row.id} tabIndex={0} role="img" aria-label={exact(graph, row)}><title>{exact(graph, row)}</title>
-        <circle cx={x(row.values[horizontal.key]!)} cy={y(row.values[vertical.key]!)} r="6" fill="#2563eb" fillOpacity="0.65" stroke="#1e3a8a" />
+        <circle cx={x(row.values[horizontal.key]!)} cy={y(row.values[vertical.key]!)} r="6" fill="#162d55" fillOpacity="0.72" stroke="#0a1628" />
         <text x={x(row.values[horizontal.key]!) + 8} y={y(row.values[vertical.key]!) - 8} fontSize="10">{index + 1}</text>
       </g>)}
     </svg>
