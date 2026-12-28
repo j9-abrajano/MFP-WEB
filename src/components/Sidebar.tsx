@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, Database, Users,
   Building2, LogOut, ChevronRight, ChevronDown,
-  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers
+  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2
 } from 'lucide-react'
 import { sbfpEncoderHomePath, monitoringEncoderHomePath } from '@/lib/center-aliases'
 import type { MonitoringProgramId } from '@/lib/monitoring-programs'
@@ -93,6 +93,7 @@ export default function Sidebar({ userRole, userCenter, userName }: {
 
   const sbfpHref = userRole === 'encoder' ? sbfpEncoderHomePath(userCenter) : '/sbfp'
   const sbfpActive = pathname === '/sbfp' || pathname.startsWith('/sbfp/')
+  const pivotActive = pathname === '/pivot-generate' || pathname.startsWith('/pivot-generate/')
 
   const visibleMonitoringItems = monitoringNavItems.map(item => ({
     ...item,
@@ -230,6 +231,15 @@ export default function Sidebar({ userRole, userCenter, userName }: {
             )}
           </>
         )}
+
+        <Link
+          href="/pivot-generate"
+          className={`sidebar-link ${pivotActive ? 'active' : ''}`}
+        >
+          <Table2 size={16} />
+          {!isCollapsed && <span>Pivot Generate</span>}
+          {pivotActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+        </Link>
 
         {/* Collapsed: show report icons */}
         {isCollapsed && userRole !== 'viewer' && visibleMonitoringItems.map(item => {

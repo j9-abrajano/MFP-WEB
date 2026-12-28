@@ -15,7 +15,10 @@ export function AppShell({
   const pathname = usePathname()
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const fullBleed =
-    pathname === '/dashboard' || pathname.startsWith('/dashboard/')
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dashboard/') ||
+    pathname === '/pivot-generate' ||
+    pathname.startsWith('/pivot-generate/')
 
   useEffect(() => {
     if (!mobileSidebarOpen) return
