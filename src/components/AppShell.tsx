@@ -1,24 +1,39 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { AsyncFeedbackProvider, AppMainWithLoading } from '@/components/loading/AsyncFeedback'
 
 export function AppShell({
   sidebar,
+  userRole,
   children,
 }: {
   sidebar: React.ReactNode
+  userRole?: string
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const fullBleed =
     pathname === '/dashboard' ||
     pathname.startsWith('/dashboard/') ||
     pathname === '/pivot-generate' ||
-    pathname.startsWith('/pivot-generate/')
+    pathname.startsWith('/pivot-generate/') ||
+    pathname === '/coop-income' ||
+    pathname.startsWith('/coop-income/')
+
+  const isCoopBlockedRoute =
+    userRole === 'cooperative' &&
+    pathname !== '/coop-income'
+
+  useEffect(() => {
+    if (isCoopBlockedRoute) {
+      router.replace('/coop-income')
+    }
+  }, [isCoopBlockedRoute, router])
 
   useEffect(() => {
     if (!mobileSidebarOpen) return
@@ -72,7 +87,7 @@ export function AppShell({
             <span>DA-PCC MFP</span>
           </header>
           <div className={`app-shell-content${fullBleed ? ' app-shell-content-full-bleed' : ''}`}>
-            {children}
+            {isCoopBlockedRoute ? null : children}
           </div>
         </AppMainWithLoading>
       </div>

@@ -20,6 +20,7 @@ export default async function DataPage({
 }) {
   const { user, profile } = await getCurrentUser()
   if (!user) redirect('/login')
+  if (profile?.role === 'cooperative') redirect('/coop-income')
   if (!profile || (profile.role === 'encoder' && !profile.center?.trim())) {
     return <p role="alert" className="p-6 text-red-700">Could not determine your data access. Ask an administrator to check your profile and assigned center.</p>
   }

@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, Database, Users,
   Building2, LogOut, ChevronRight, ChevronDown,
-  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2
+  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2, Wallet
 } from 'lucide-react'
 import { sbfpEncoderHomePath, monitoringEncoderHomePath } from '@/lib/center-aliases'
 import type { MonitoringProgramId } from '@/lib/monitoring-programs'
@@ -41,10 +41,11 @@ const reportItems = [
   { href: '/reports/summary-dswd',   icon: HeartHandshake, label: 'Summary DSWD' },
 ]
 
-export default function Sidebar({ userRole, userCenter, userName }: {
+export default function Sidebar({ userRole, userCenter, userName, cooperativeName }: {
   userRole: string
   userCenter: string
   userName: string
+  cooperativeName?: string
 }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -94,6 +95,10 @@ export default function Sidebar({ userRole, userCenter, userName }: {
   const sbfpHref = userRole === 'encoder' ? sbfpEncoderHomePath(userCenter) : '/sbfp'
   const sbfpActive = pathname === '/sbfp' || pathname.startsWith('/sbfp/')
   const pivotActive = pathname === '/pivot-generate' || pathname.startsWith('/pivot-generate/')
+  const coopPortalActive = pathname === '/coop-income'
+  const coopTrackerActive = pathname.startsWith('/coop-income/tracker')
+  const isCoopUser = userRole === 'cooperative'
+  const canViewCoopTracker = userRole === 'super_admin' || userRole === 'encoder'
 
   const visibleMonitoringItems = monitoringNavItems.map(item => ({
     ...item,
@@ -132,6 +137,17 @@ export default function Sidebar({ userRole, userCenter, userName }: {
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: '1rem 0' }}>
+        {isCoopUser ? (
+          <Link
+            href="/coop-income"
+            className={`sidebar-link ${coopPortalActive ? 'active' : ''}`}
+          >
+            <Wallet size={16} />
+            {!isCollapsed && <span>Weekly Income</span>}
+            {coopPortalActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+          </Link>
+        ) : (
+        <>
         {visibleItems.map(item => {
           const Icon = item.icon
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
@@ -241,6 +257,17 @@ export default function Sidebar({ userRole, userCenter, userName }: {
           {pivotActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
         </Link>
 
+        {canViewCoopTracker && (
+          <Link
+            href="/coop-income/tracker"
+            className={`sidebar-link ${coopTrackerActive ? 'active' : ''}`}
+          >
+            <Wallet size={16} />
+            {!isCollapsed && <span>Coop Income</span>}
+            {coopTrackerActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+          </Link>
+        )}
+
         {/* Collapsed: show report icons */}
         {isCollapsed && userRole !== 'viewer' && visibleMonitoringItems.map(item => {
           const Icon = item.icon
@@ -261,6 +288,8 @@ export default function Sidebar({ userRole, userCenter, userName }: {
             </Link>
           )
         })}
+        </>
+        )}
       </nav>
 
       {/* User info */}
@@ -273,7 +302,8 @@ export default function Sidebar({ userRole, userCenter, userName }: {
             {userName || 'User'}
           </div>
           <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>
-            {userCenter && <span style={{ color: 'var(--gold)' }}>{userCenter} · </span>}
+            {isCoopUser && cooperativeName && <span style={{ color: 'var(--gold)' }}>{cooperativeName} · </span>}
+            {!isCoopUser && userCenter && <span style={{ color: 'var(--gold)' }}>{userCenter} · </span>}
             {userRole?.replace('_', ' ')}
           </div>
         </div>}

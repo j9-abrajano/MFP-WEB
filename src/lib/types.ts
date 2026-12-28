@@ -1,6 +1,6 @@
 export type FundedBy = 'DepEd' | 'DSWD' | 'LDS'
 export type MilkType = 'PM' | 'SM' | 'CM' | 'SMP' | 'Karabao'
-export type UserRole = 'super_admin' | 'encoder' | 'viewer'
+export type UserRole = 'super_admin' | 'encoder' | 'viewer' | 'cooperative'
 
 export interface MfpRecord {
   id: string
@@ -134,6 +134,7 @@ export interface Profile {
   full_name: string
   role: UserRole
   center: string
+  cooperative_id?: string | null
   email: string
   created_at: string
 }

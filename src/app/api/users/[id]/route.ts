@@ -13,18 +13,28 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     const { id } = await params
     const body = await request.json()
-    const { full_name, role, center } = body
+    const { full_name, role, center, cooperative_id } = body
+
+    if (role === 'cooperative' && (!cooperative_id || !String(cooperative_id).trim())) {
+      return NextResponse.json(
+        { error: 'Please select a Cooperative for cooperative accounts.' },
+        { status: 400 },
+      )
+    }
 
     const { error } = await supabaseAdmin.from('profiles').update({
-      full_name, role, center: center || null
+      full_name,
+      role,
+      center: role === 'cooperative' ? null : (center || null),
+      cooperative_id: role === 'cooperative' ? String(cooperative_id).trim() : null,
     }).eq('id', id)
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
     return NextResponse.json({ success: true })
 
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Unexpected error' }, { status: 500 })
   }
 }
 
@@ -47,7 +57,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     return NextResponse.json({ success: true })
 
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Unexpected error' }, { status: 500 })
   }
 }

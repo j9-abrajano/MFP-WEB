@@ -12,6 +12,7 @@ export default async function PivotGeneratePage({
 }) {
   const { user, profile } = await getCurrentUser()
   if (!user) redirect('/login')
+  if (profile?.role === 'cooperative') redirect('/coop-income')
 
   if (!profile) {
     return (

@@ -12,7 +12,14 @@ export async function POST(request: Request) {
     if (profile?.role !== 'super_admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
     const body = await request.json()
-    const { email, password, full_name, role, center } = body
+    const { email, password, full_name, role, center, cooperative_id } = body
+
+    if (role === 'cooperative' && (!cooperative_id || !String(cooperative_id).trim())) {
+      return NextResponse.json(
+        { error: 'Please select a Cooperative for cooperative accounts.' },
+        { status: 400 },
+      )
+    }
 
     // 1. Create user in auth
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -31,7 +38,8 @@ export async function POST(request: Request) {
       email,
       full_name,
       role,
-      center: center || null,
+      center: role === 'cooperative' ? null : (center || null),
+      cooperative_id: role === 'cooperative' ? String(cooperative_id).trim() : null,
     })
 
     if (profileError) {
@@ -42,7 +50,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, user: authData.user })
 
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Unexpected error' }, { status: 500 })
   }
 }

@@ -4,11 +4,12 @@ import type { User } from '@supabase/supabase-js'
 
 export interface UserProfile {
   id: string
-  role: 'super_admin' | 'admin' | 'encoder' | 'viewer' | string
+  role: 'super_admin' | 'admin' | 'encoder' | 'viewer' | 'cooperative' | string
   center?: string | null
+  cooperative_id?: string | null
   full_name?: string | null
   email?: string | null
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export interface CurrentUserSession {
