@@ -1339,22 +1339,121 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
       style={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100%',
-        background: '#f8fafc',
-        overflow: 'hidden',
+        gap: '1rem',
+        paddingBottom: '2.5rem',
       }}
     >
-      {/* Filter Toolbar */}
+      {/* Page Header — uniform with SBFP Report, Coop Income Tracker & Pivot Generate */}
       <div
-        className="no-print narrative-report-toolbar"
+        className="no-print"
         style={{
-          background: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
-          padding: '0.875rem 1.5rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: '0.75rem',
+        }}
+      >
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <h1 className="page-title" style={{ margin: 0 }}>{meta.shortLabel} Report</h1>
+            <span
+              className="badge"
+              style={{
+                background: '#fef3c7',
+                color: '#92400e',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+              }}
+            >
+              CY {year}
+            </span>
+            {lockedCenter && (
+              <span
+                className="badge"
+                style={{
+                  background: '#dbeafe',
+                  color: '#1e40af',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                }}
+              >
+                Center Scope: {lockedCenter}
+              </span>
+            )}
+          </div>
+          <p className="page-subtitle" style={{ marginTop: 4 }}>
+            {meta.printTitle}
+          </p>
+        </div>
+
+        {/* Right Action Buttons */}
+        <div
+          className="narrative-report-actions"
+          style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}
+        >
+          <SbfpAiAgent
+            filteredRecords={filteredRecords}
+            getViewForSource={getViewForSource}
+            stats={stats}
+            yearLabel={`CY ${year}`}
+            filterCenter={filterCenter}
+            filterRegion={filterRegion}
+            filterStatus={filterStatus}
+            filterMonth={filterMonth}
+            deliveredDateRange={
+              deliveredDateFilterEnabled
+                ? `${formatRangeLabel(effectiveDeliveredRange.from)} – ${formatRangeLabel(effectiveDeliveredRange.to)}`
+                : 'Jan 1 – today (Full CY)'
+            }
+            searchQuery={searchQuery}
+            activeTab={activeTab}
+            regionalSummary={regionalSummary}
+            centerSummary={centerSummary}
+            implSummary={implSummary}
+            programLabel={meta.shortLabel}
+            entityPluralLabel={meta.entityPlural}
+          />
+
+          <button
+            className="btn btn-gold report-action-button"
+            aria-label="Export active tab as Excel"
+            onClick={() => void exportToExcel()}
+            title="Export the currently active tab as a styled Excel file (.xlsx)"
+            style={{ fontSize: '0.78rem', padding: '0.45rem 0.85rem' }}
+          >
+            <FileDown size={15} /><span className="report-action-label">Export Excel (.xlsx)</span><span className="report-action-short-label">Excel</span>
+          </button>
+
+          <button
+            className="btn btn-outline report-action-button"
+            aria-label="Export all tabs as Excel"
+            onClick={() => void exportAllTabsToExcel()}
+            title="Export all tabs into a single styled multi-sheet Excel workbook (.xlsx)"
+            style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem' }}
+          >
+            <Layers size={14} /><span className="report-action-label">All Tabs (.xlsx)</span><span className="report-action-short-label">All</span>
+          </button>
+
+          <button
+            className="btn btn-primary report-action-button"
+            aria-label="Print report"
+            onClick={() => window.print()}
+            style={{ fontSize: '0.78rem', padding: '0.45rem 0.85rem' }}
+          >
+            <Printer size={14} /><span className="report-action-label">Print Report</span><span className="report-action-short-label">Print</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Bar Card — uniform with SBFP Report, Coop Income Tracker & Pivot Generate */}
+      <div
+        className="card no-print narrative-report-toolbar"
+        style={{
+          padding: '0.8rem 1rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.75rem',
-          zIndex: 10,
+          gap: '0.65rem',
         }}
       >
         <div
@@ -1363,321 +1462,117 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.75rem',
+            gap: '0.55rem',
+            fontSize: '0.78rem',
           }}
         >
-          <div className="narrative-report-filter-fields" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div className="narrative-report-filter-field">
+          <div
+            className="narrative-report-filter-fields"
+            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.55rem', flex: 1 }}
+          >
+            <select
+              aria-label="Calendar Year"
+              value={year}
+              onChange={e => handleYearChange(e.target.value)}
+              className="form-input form-input-sm"
+              style={{ width: 'auto', fontWeight: 600 }}
+            >
+              {yearOptions.map(y => (
+                <option key={y} value={String(y)}>
+                  CY {y}
+                </option>
+              ))}
+            </select>
+
+            {lockedCenter ? (
               <div
                 style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  textTransform: 'uppercase',
-                  marginBottom: 2,
-                }}
-              >
-                Year
-              </div>
-              <select
-                value={year}
-                onChange={e => handleYearChange(e.target.value)}
-                style={{
-                  height: 34,
-                  padding: '0 0.75rem',
+                  padding: '0.28rem 0.65rem',
                   borderRadius: 6,
                   border: '1px solid #cbd5e1',
-                  fontSize: '0.85rem',
-                  background: '#fff',
+                  fontSize: '0.78rem',
+                  background: '#f1f5f9',
+                  color: '#334155',
                   fontWeight: 600,
                 }}
+                title="Locked to your assigned center"
               >
-                {yearOptions.map(y => (
-                  <option key={y} value={String(y)}>
-                    CY {y}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="narrative-report-filter-field">
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  textTransform: 'uppercase',
-                  marginBottom: 2,
-                }}
-              >
-                Center
+                {lockedCenter}
               </div>
-              {lockedCenter ? (
-                <div
-                  style={{
-                    height: 34,
-                    padding: '0 0.75rem',
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.85rem',
-                    background: '#f1f5f9',
-                    color: '#334155',
-                    fontWeight: 600,
-                    display: 'flex',
-                    alignItems: 'center',
-                    minWidth: 120,
-                  }}
-                  title="Locked to your assigned center"
-                >
-                  {lockedCenter}
-                </div>
-              ) : (
-                <select
-                  value={filterCenter}
-                  onChange={e => setFilterCenter(e.target.value)}
-                  style={{
-                    height: 34,
-                    padding: '0 0.75rem',
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.85rem',
-                    background: '#fff',
-                  }}
-                >
-                  <option value="ALL">All Centers ({distinctCenters.length})</option>
-                  {distinctCenters.map(c => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
-            <div className="narrative-report-filter-field">
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  textTransform: 'uppercase',
-                  marginBottom: 2,
-                }}
-              >
-                Region
-              </div>
+            ) : (
               <select
-                value={filterRegion}
-                onChange={e => setFilterRegion(e.target.value)}
-                style={{
-                  height: 34,
-                  padding: '0 0.75rem',
-                  borderRadius: 6,
-                  border: '1px solid #cbd5e1',
-                  fontSize: '0.85rem',
-                  background: '#fff',
-                }}
+                aria-label="Center"
+                value={filterCenter}
+                onChange={e => setFilterCenter(e.target.value)}
+                className="form-input form-input-sm"
+                style={{ width: 'auto' }}
               >
-                <option value="ALL">All Regions ({distinctRegions.length})</option>
-                {distinctRegions.map(r => (
-                  <option key={r} value={r}>
-                    Region {r}
+                <option value="ALL">All Centers ({distinctCenters.length})</option>
+                {distinctCenters.map(c => (
+                  <option key={c} value={c}>
+                    {c}
                   </option>
                 ))}
               </select>
-            </div>
+            )}
 
-            <div className="narrative-report-filter-field">
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  textTransform: 'uppercase',
-                  marginBottom: 2,
-                }}
-              >
-                Procurement Status
-              </div>
-              <select
-                value={filterStatus}
-                onChange={e => setFilterStatus(e.target.value)}
-                style={{
-                  height: 34,
-                  padding: '0 0.75rem',
-                  borderRadius: 6,
-                  border: '1px solid #cbd5e1',
-                  fontSize: '0.85rem',
-                  background: '#fff',
-                }}
-              >
-                <option value="ALL">All Statuses ({statusHierarchyCounts.total})</option>
-                {distinctStatuses.map(s => (
-                  <option key={s.value} value={s.value}>
-                    {s.label} ({statusHierarchyCounts.byStatus[s.value as SbfpProcurementStatus] ?? 0})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              aria-label="Region"
+              value={filterRegion}
+              onChange={e => setFilterRegion(e.target.value)}
+              className="form-input form-input-sm"
+              style={{ width: 'auto' }}
+            >
+              <option value="ALL">All Regions ({distinctRegions.length})</option>
+              {distinctRegions.map(r => (
+                <option key={r} value={r}>
+                  Region {r}
+                </option>
+              ))}
+            </select>
 
-            <div className="narrative-report-filter-field narrative-report-search-field" style={{ position: 'relative' }}>
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: '#64748b',
-                  textTransform: 'uppercase',
-                  marginBottom: 2,
-                }}
-              >
-                {meta.searchLabel}
-              </div>
-              <div style={{ position: 'relative' }}>
-                <Search
-                  size={14}
-                  style={{ position: 'absolute', left: 8, top: 10, color: '#94a3b8' }}
-                />
-                <input
-                  type="text"
-                  placeholder={meta.searchPlaceholder}
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  style={{
-                    height: 34,
-                    paddingLeft: 28,
-                    paddingRight: 8,
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.85rem',
-                    width: 170,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
+            <select
+              aria-label="Procurement Status"
+              value={filterStatus}
+              onChange={e => setFilterStatus(e.target.value)}
+              className="form-input form-input-sm"
+              style={{ width: 'auto' }}
+            >
+              <option value="ALL">All Statuses ({statusHierarchyCounts.total})</option>
+              {distinctStatuses.map(s => (
+                <option key={s.value} value={s.value}>
+                  {s.label} ({statusHierarchyCounts.byStatus[s.value as SbfpProcurementStatus] ?? 0})
+                </option>
+              ))}
+            </select>
 
-          {/* Right Action Buttons */}
-          <div className="narrative-report-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <SbfpAiAgent
-              filteredRecords={filteredRecords}
-              getViewForSource={getViewForSource}
-              stats={stats}
-              yearLabel={`CY ${year}`}
-              filterCenter={filterCenter}
-              filterRegion={filterRegion}
-              filterStatus={filterStatus}
-              filterMonth={filterMonth}
-              deliveredDateRange={
-                deliveredDateFilterEnabled
-                  ? `${formatRangeLabel(effectiveDeliveredRange.from)} – ${formatRangeLabel(effectiveDeliveredRange.to)}`
-                  : 'Jan 1 – today (Full CY)'
-              }
-              searchQuery={searchQuery}
-              activeTab={activeTab}
-              regionalSummary={regionalSummary}
-              centerSummary={centerSummary}
-              implSummary={implSummary}
-              programLabel={meta.shortLabel}
-              entityPluralLabel={meta.entityPlural}
-            />
+            <div
+              className="dash-search"
+              style={{ minWidth: 170, flex: '1 1 180px', maxWidth: 260, background: '#f8fafc', padding: '0.26rem 0.6rem' }}
+            >
+              <Search size={13} color="#64748b" />
+              <input
+                type="text"
+                placeholder={meta.searchPlaceholder}
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                style={{ fontSize: '0.78rem' }}
+              />
+            </div>
 
             <button
-              className="report-action-button"
+              className="btn btn-outline report-action-button"
               aria-label="Reset filters"
               onClick={clearFilters}
               title="Reset all filters"
-              style={{
-                height: 34,
-                padding: '0 0.75rem',
-                borderRadius: 6,
-                border: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                color: '#64748b',
-                fontSize: '0.82rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                cursor: 'pointer',
-              }}
+              style={{ padding: '0.3rem 0.65rem', fontSize: '0.74rem', marginLeft: 'auto' }}
             >
-              <RotateCcw size={13} /><span className="report-action-label">Reset</span><span className="report-action-short-label">Reset</span>
-            </button>
-
-            <button
-              className="report-action-button"
-              aria-label="Export active tab as Excel"
-              onClick={() => void exportToExcel()}
-              title="Export the currently active tab as a styled Excel file (.xlsx)"
-              style={{
-                height: 34,
-                padding: '0 0.85rem',
-                borderRadius: 6,
-                border: '1px solid #1d6b3f',
-                background: '#217346',
-                color: '#ffffff',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-              }}
-            >
-              <FileDown size={15} /><span className="report-action-label">Export as .xlsx</span><span className="report-action-short-label">Excel</span>
-            </button>
-
-            <button
-              className="report-action-button"
-              aria-label="Export all tabs as Excel"
-              onClick={() => void exportAllTabsToExcel()}
-              title="Export all tabs into a single styled multi-sheet Excel workbook (.xlsx)"
-              style={{
-                height: 34,
-                padding: '0 0.75rem',
-                borderRadius: 6,
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
-                color: '#217346',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                cursor: 'pointer',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-              }}
-            >
-              <Layers size={14} /><span className="report-action-label">All Tabs (.xlsx)</span><span className="report-action-short-label">All</span>
-            </button>
-
-            <button
-              className="report-action-button"
-              aria-label="Print report"
-              onClick={() => window.print()}
-              style={{
-                height: 34,
-                padding: '0 1rem',
-                borderRadius: 6,
-                border: '1px solid #2563eb',
-                background: '#3b82f6',
-                color: '#ffffff',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-              }}
-            >
-              <Printer size={15} /><span className="report-action-label">Print Report</span><span className="report-action-short-label">Print</span>
+              <RotateCcw size={12} /><span className="report-action-label">Reset</span><span className="report-action-short-label">Reset</span>
             </button>
           </div>
         </div>
 
-        {/* Bottom Date Range & View Tabs Row */}
+        {/* Secondary Date Range Controls */}
         <div
           className="narrative-report-secondary-row"
           style={{
@@ -1686,35 +1581,29 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
             alignItems: 'center',
             justifyContent: 'space-between',
             borderTop: '1px solid #f1f5f9',
-            paddingTop: '0.5rem',
+            paddingTop: '0.55rem',
             gap: '0.5rem',
           }}
         >
-          <div className="narrative-report-delivery-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="narrative-report-delivery-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
             <span
               style={{
-                fontSize: '0.78rem',
+                fontSize: '0.74rem',
                 color: '#64748b',
                 fontWeight: 600,
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: 4,
               }}
             >
-              <Filter size={13} /> Delivery Month:
+              <Filter size={12} /> Delivery Month:
             </span>
             <select
               value={filterMonth}
               onChange={e => setFilterMonth(e.target.value)}
               title={`Show ${meta.entityPlural} with packs delivered in this calendar month`}
-              style={{
-                height: 28,
-                padding: '0 0.5rem',
-                borderRadius: 4,
-                border: '1px solid #cbd5e1',
-                fontSize: '0.78rem',
-                background: '#fff',
-              }}
+              className="form-input form-input-sm"
+              style={{ width: 'auto' }}
             >
               <option value="">All Months</option>
               {DELIVERY_MONTHS.map(m => (
@@ -1727,9 +1616,9 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
             <div
               className="narrative-report-date-range"
               style={{
-                marginLeft: 12,
+                marginLeft: 8,
                 borderLeft: '1px solid #e2e8f0',
-                paddingLeft: 12,
+                paddingLeft: 10,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
@@ -1738,10 +1627,10 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
             >
               <label
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
                   gap: 5,
-                  fontSize: '0.78rem',
+                  fontSize: '0.74rem',
                   color: '#475569',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -1756,7 +1645,7 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
               </label>
               <span
                 style={{
-                  fontSize: '0.78rem',
+                  fontSize: '0.74rem',
                   color: deliveredDateFilterEnabled ? '#64748b' : '#94a3b8',
                 }}
               >
@@ -1773,18 +1662,12 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                     setDeliveredTo(nextFrom)
                   }
                 }}
-                style={{
-                  height: 28,
-                  padding: '0 0.5rem',
-                  borderRadius: 4,
-                  border: '1px solid #cbd5e1',
-                  fontSize: '0.78rem',
-                  opacity: deliveredDateFilterEnabled ? 1 : 0.55,
-                }}
+                className="form-input form-input-sm"
+                style={{ width: 'auto', opacity: deliveredDateFilterEnabled ? 1 : 0.55 }}
               />
               <span
                 style={{
-                  fontSize: '0.78rem',
+                  fontSize: '0.74rem',
                   color: deliveredDateFilterEnabled ? '#64748b' : '#94a3b8',
                 }}
               >
@@ -1801,35 +1684,20 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                     setDeliveredFrom(nextTo)
                   }
                 }}
-                style={{
-                  height: 28,
-                  padding: '0 0.5rem',
-                  borderRadius: 4,
-                  border: '1px solid #cbd5e1',
-                  fontSize: '0.78rem',
-                  opacity: deliveredDateFilterEnabled ? 1 : 0.55,
-                }}
+                className="form-input form-input-sm"
+                style={{ width: 'auto', opacity: deliveredDateFilterEnabled ? 1 : 0.55 }}
               />
               {deliveredDateFilterEnabled ? (
                 <button
                   type="button"
                   onClick={clearDeliveredDateFilter}
-                  style={{
-                    height: 28,
-                    padding: '0 0.5rem',
-                    borderRadius: 4,
-                    border: '1px solid #e2e8f0',
-                    background: '#f8fafc',
-                    color: '#475569',
-                    fontSize: '0.75rem',
-                    cursor: 'pointer',
-                    fontWeight: 600,
-                  }}
+                  className="btn btn-outline"
+                  style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
                 >
                   Show all {meta.entityPlural}
                 </button>
               ) : (
-                <span style={{ fontSize: '0.72rem', color: '#64748b', maxWidth: 240 }}>
+                <span style={{ fontSize: '0.71rem', color: '#64748b' }}>
                   All {meta.entityPlural} · delivered packs = Jan 1 – today
                 </span>
               )}
@@ -1838,15 +1706,16 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
             <label
               className="narrative-report-excluded-toggle"
               style={{
-                marginLeft: 12,
+                marginLeft: 8,
                 borderLeft: '1px solid #e2e8f0',
-                paddingLeft: 12,
-                display: 'flex',
+                paddingLeft: 10,
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
-                fontSize: '0.78rem',
+                gap: 5,
+                fontSize: '0.74rem',
                 color: '#475569',
                 cursor: 'pointer',
+                fontWeight: 500,
               }}
             >
               <input
@@ -1857,263 +1726,117 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
               Show {meta.entityPlural} not marked “In Report?”
             </label>
           </div>
-
-          {/* View Mode Tabs */}
-          <div
-            className="narrative-report-tabs"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              background: '#f1f5f9',
-              padding: 2,
-              borderRadius: 6,
-              gap: 2,
-            }}
-          >
-            {(
-              [
-                ['master', meta.masterTabLabel, Table],
-                ['senate_perf', '1. Procurement & Delivery', CircleDollarSign],
-                ['senate_status', '2. Payment and Implementation Status', ClipboardList],
-                ['senate_region', '3. Regional Distribution', MapPinned],
-                ['senate_center', '4. Center Distribution', Building2],
-                ['senate_delivery', '5. Contract & Delivery Details', CircleDollarSign],
-                ['milk_procurement', '6. Milk Procurement Status', FileSpreadsheet],
-                ['monthly_cummulated', '7. CDP Report', BarChart2],
-                ['major_accomplishments', '8. Major Accomplishments', Layers],
-              ] as const
-            ).filter(([id]) => supportsMajorAccomplishments || id !== 'major_accomplishments').map(([id, label, Icon]) => (
-              <button
-                key={id}
-                onClick={() => handleTabChange(id)}
-                style={{
-                  padding: '4px 12px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  borderRadius: 4,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: activeTab === id ? '#ffffff' : 'transparent',
-                  color: activeTab === id ? '#1e293b' : '#64748b',
-                  boxShadow: activeTab === id ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 5,
-                }}
-              >
-                <Icon size={13} /> {label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
-      {/* KPI Summary Cards */}
+      {/* KPI Summary Cards — uniform .card tiles matching SBFP Report & Coop Income Tracker */}
       <div
         className="no-print narrative-report-kpis"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '0.75rem',
-          padding: '0.75rem 1.5rem',
-          background: '#f8fafc',
-          borderBottom: '1px solid #e2e8f0',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))',
+          gap: '0.8rem',
         }}
       >
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             {meta.filteredKpiLabel}
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#1e293b', marginTop: 2 }}>
+          <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {stats.count.toLocaleString()}
           </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             Packs to Deliver
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#2563eb', marginTop: 2 }}>
+          <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {stats.totalPacks.toLocaleString()}
           </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
           <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
+            style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}
             title={`${formatRangeLabel(effectiveDeliveredRange.from)} – ${formatRangeLabel(effectiveDeliveredRange.to)}`}
           >
             Delivered Packs
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#059669', marginTop: 2 }}>
+          <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#15803d', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {stats.totalDelivered.toLocaleString()}
             <span
               style={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: '#10b981',
-                marginLeft: 6,
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                color: '#64748b',
+                marginLeft: 5,
               }}
             >
               ({stats.pctDelivered.toFixed(1)}%)
             </span>
           </div>
+          <div style={{ height: 5, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden', marginTop: 6 }}>
+            <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, stats.pctDelivered))}%`, background: '#16a34a' }} />
+          </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             Contract Amount
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#b45309', marginTop: 2 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {fmtPeso(stats.totalContractAmt)}
           </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             Total Funds
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ea580c', marginTop: 2 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {fmtPeso(stats.totalAmount)}
           </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             Beneficiaries
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#7c3aed', marginTop: 2 }}>
+          <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {stats.totalBeneficiaries.toLocaleString()}
           </div>
         </div>
 
-        <div
-          style={{
-            background: '#ffffff',
-            padding: '0.625rem 1rem',
-            borderRadius: 8,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: '#64748b',
-              textTransform: 'uppercase',
-            }}
-          >
+        <div className="card" style={{ padding: '0.9rem 1.05rem' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b' }}>
             Coops Participating
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f766e', marginTop: 2 }}>
+          <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {stats.totalCoops.toLocaleString()}
           </div>
         </div>
       </div>
 
-      {/* Coops by region pills */}
+      {/* Coops by region pills — uniform indigo/navy pills */}
       {regionalSummary.length > 0 && (
         <div
-          className="no-print"
+          className="card no-print"
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '0.35rem 0.4rem',
-            padding: '0.4rem 1.5rem 0.55rem',
-            background: '#fff',
-            borderBottom: '1px solid #e2e8f0',
+            gap: '0.35rem 0.45rem',
+            padding: '0.6rem 1rem',
           }}
         >
           <span
             style={{
-              fontSize: '0.65rem',
+              fontSize: '0.68rem',
               fontWeight: 700,
               color: '#64748b',
               textTransform: 'uppercase',
-              letterSpacing: '0.04em',
+              letterSpacing: '0.05em',
               marginRight: 4,
             }}
           >
@@ -2129,18 +1852,17 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
-                  padding: '0.15rem 0.45rem',
+                  padding: '0.16rem 0.5rem',
                   borderRadius: 999,
                   fontSize: '0.68rem',
                   fontWeight: 700,
-                  lineHeight: 1.2,
-                  background: active ? '#ccfbf1' : '#f8fafc',
-                  border: `1px solid ${active ? '#5eead4' : '#e2e8f0'}`,
-                  color: active ? '#0f766e' : '#94a3b8',
+                  lineHeight: 1.25,
+                  background: active ? '#e0e7ff' : '#f1f5f9',
+                  color: active ? '#3730a3' : '#94a3b8',
                 }}
               >
                 {reg.region}
-                <span style={{ fontWeight: 800, color: active ? '#115e59' : '#cbd5e1' }}>
+                <span style={{ fontWeight: 800, color: active ? 'var(--navy)' : '#cbd5e1' }}>
                   {reg.coopCount}
                 </span>
               </span>
@@ -2149,8 +1871,52 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
         </div>
       )}
 
+      {/* Report Tabs — pill style matching SBFP Report & Coop Income Tracker */}
+      <div
+        className="no-print narrative-report-tabs"
+        style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}
+      >
+        {(
+          [
+            ['master', meta.masterTabLabel, Table],
+            ['senate_perf', '1. Procurement & Delivery', CircleDollarSign],
+            ['senate_status', '2. Payment and Implementation Status', ClipboardList],
+            ['senate_region', '3. Regional Distribution', MapPinned],
+            ['senate_center', '4. Center Distribution', Building2],
+            ['senate_delivery', '5. Contract & Delivery Details', CircleDollarSign],
+            ['milk_procurement', '6. Milk Procurement Status', FileSpreadsheet],
+            ['monthly_cummulated', '7. CDP Report', BarChart2],
+            ['major_accomplishments', '8. Major Accomplishments', Layers],
+          ] as const
+        ).filter(([id]) => supportsMajorAccomplishments || id !== 'major_accomplishments').map(([id, label, Icon]) => {
+          const active = activeTab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleTabChange(id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '0.42rem 0.8rem',
+                borderRadius: 8,
+                border: active ? '1px solid var(--navy)' : '1px solid #cbd5e1',
+                background: active ? 'var(--navy)' : '#fff',
+                color: active ? '#fff' : '#334155',
+                fontSize: '0.76rem',
+                fontWeight: active ? 700 : 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          )
+        })}
+      </div>
+
       {/* Main Content Area */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '1rem 1.5rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: 0 }}>
         {loading && (
           <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
             Loading {meta.shortLabel} monitoring dataset...
@@ -2160,15 +1926,7 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
         {!loading && (
           <>
             {activeTab === 'master' && (
-              <div
-                style={{
-                  background: '#ffffff',
-                  borderRadius: 8,
-                  border: '1px solid #cbd5e1',
-                  overflow: 'hidden',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                }}
-              >
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div
                   className="print-only"
                   style={{ display: 'none', padding: '1rem 1rem 0.5rem', textAlign: 'center' }}
@@ -2179,6 +1937,7 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                       fontWeight: 800,
                       margin: 0,
                       textTransform: 'uppercase',
+                      color: 'var(--navy)',
                     }}
                   >
                     {meta.printTitle}
@@ -2196,24 +1955,18 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                   </div>
                 </div>
 
-                <div style={{ overflowX: 'auto', maxHeight: 'calc(100vh - 300px)' }}>
+                <div style={{ overflowX: 'auto', maxHeight: '68vh' }}>
                   <table
                     style={{
                       width: '100%',
                       minWidth: 2000,
                       borderCollapse: 'collapse',
                       fontSize: '0.78rem',
-                      fontFamily: 'Arial, sans-serif',
+                      fontVariantNumeric: 'tabular-nums',
                     }}
                   >
                     <thead>
-                      <tr
-                        style={{
-                          background: '#e2e8f0',
-                          color: '#1e293b',
-                          borderBottom: '2px solid #94a3b8',
-                        }}
-                      >
+                      <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                         {[
                           { label: '#', w: 45, align: 'center' as const },
                           { label: 'Region', w: 75, align: 'center' as const },
@@ -2235,8 +1988,8 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                           { label: 'Delivery End', w: 95, align: 'center' as const },
                           { label: 'Packs to Deliver', minW: 115, align: 'right' as const },
                           { label: 'Delivered Packs', minW: 115, align: 'right' as const },
-                          { label: 'Spoilage', minW: 95, align: 'right' as const, bg: '#fee2e2', color: '#991b1b' },
-                          { label: 'Spoilage %', minW: 95, align: 'right' as const, bg: '#fee2e2', color: '#7f1d1d' },
+                          { label: 'Spoilage', minW: 95, align: 'right' as const, bg: '#7f1d1d', color: '#ffffff' },
+                          { label: 'Spoilage %', minW: 95, align: 'right' as const, bg: '#7f1d1d', color: '#ffffff' },
                           { label: 'Remarks', minW: 160, align: 'left' as const },
                         ].map((col: {
                           label: string
@@ -2249,16 +2002,16 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                           <th
                             key={col.label}
                             style={{
-                              border: '1px solid #cbd5e1',
-                              padding: '6px 8px',
+                              border: '1px solid rgba(255,255,255,0.16)',
+                              padding: '9px 8px',
                               width: col.w,
                               minWidth: col.minW,
                               textAlign: col.align,
                               fontWeight: 700,
                               position: 'sticky',
                               top: 0,
-                              background: col.bg || '#e2e8f0',
-                              color: col.color,
+                              background: col.bg || 'var(--navy)',
+                              color: col.color || '#ffffff',
                               zIndex: 5,
                             }}
                           >
@@ -2528,36 +2281,37 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                       <tfoot>
                         <tr
                           style={{
-                            background: '#dbeafe',
-                            color: '#1e3a8a',
+                            background: 'var(--navy-800)',
+                            color: '#ffffff',
                             fontWeight: 800,
-                            borderTop: '2px solid #3b82f6',
+                            borderTop: '2px solid var(--gold)',
                           }}
                         >
                           <td
                             colSpan={7}
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px 10px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 10px',
                               textAlign: 'left',
+                              color: 'var(--gold-light)',
                             }}
                           >
                             GRAND TOTAL ({stats.count} {meta.entityPlural} · {stats.rowCount} rows)
                           </td>
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
                             }}
                           >
                             {fmtPeso(stats.totalAmount)}
                           </td>
-                          <td colSpan={6} style={{ border: '1px solid #93c5fd' }} />
+                          <td colSpan={6} style={{ border: '1px solid rgba(255,255,255,0.14)' }} />
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
                             }}
                           >
@@ -2565,18 +2319,18 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                           </td>
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
                             }}
                           >
                             {fmtPeso(stats.totalContractAmt)}
                           </td>
-                          <td colSpan={2} style={{ border: '1px solid #93c5fd' }} />
+                          <td colSpan={2} style={{ border: '1px solid rgba(255,255,255,0.14)' }} />
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
                             }}
                           >
@@ -2584,37 +2338,37 @@ export function ProgramSpreadsheetReport({ programId }: { programId: ProgramRepo
                           </td>
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
-                              color: '#047857',
+                              color: '#86efac',
                             }}
                           >
                             {stats.totalDelivered.toLocaleString()}
                           </td>
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
-                              color: '#991b1b',
+                              color: '#fca5a5',
                             }}
                           >
                             {stats.totalSpoilage > 0 ? stats.totalSpoilage.toLocaleString() : '0'}
                           </td>
                           <td
                             style={{
-                              border: '1px solid #93c5fd',
-                              padding: '8px',
+                              border: '1px solid rgba(255,255,255,0.14)',
+                              padding: '9px 8px',
                               textAlign: 'right',
-                              color: '#991b1b',
+                              color: '#fca5a5',
                             }}
                           >
                             {stats.spoilagePct != null
                               ? formatSpoilagePercentage(stats.spoilagePct)
                               : '0.00%'}
                           </td>
-                          <td colSpan={1} style={{ border: '1px solid #93c5fd' }} />
+                          <td colSpan={1} style={{ border: '1px solid rgba(255,255,255,0.14)' }} />
                         </tr>
                       </tfoot>
                     )}

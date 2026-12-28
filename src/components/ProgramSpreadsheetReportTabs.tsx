@@ -31,15 +31,16 @@ const fmtL = (n: number) =>
 const fmtPct = (n: number) => `${n.toFixed(1)}%`
 
 const th: CSSProperties = {
-  border: '1px solid #cbd5e1',
-  padding: '8px 8px',
+  border: '1px solid rgba(255,255,255,0.16)',
+  padding: '9px 10px',
   textAlign: 'right',
   whiteSpace: 'normal',
-  lineHeight: 1.2,
+  lineHeight: 1.25,
+  fontWeight: 700,
 }
 const thC: CSSProperties = { ...th, textAlign: 'center' }
-const tdR: CSSProperties = { border: '1px solid #cbd5e1', padding: '6px 8px', textAlign: 'right' }
-const tdC: CSSProperties = { border: '1px solid #cbd5e1', padding: '6px 8px', textAlign: 'center' }
+const tdR: CSSProperties = { border: '1px solid #e2e8f0', padding: '7px 10px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }
+const tdC: CSSProperties = { border: '1px solid #e2e8f0', padding: '7px 10px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }
 
 export const IMPLEMENTATION_STATUS_COLORS: Record<SbfpProcurementStatus, string> = {
   'For Preparation': '#92400e',
@@ -230,16 +231,7 @@ export function ProgramSpreadsheetSecondaryTabs({
       )}
 
       {activeTab === 'senate_perf' && (
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: 8,
-            border: '1px solid #cbd5e1',
-            overflow: 'hidden',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            maxWidth: 920,
-          }}
-        >
+        <div className="card" style={{ padding: 0, overflow: 'hidden', maxWidth: 920 }}>
           <div
             style={{
               padding: '0.875rem 1.25rem',
@@ -247,10 +239,10 @@ export function ProgramSpreadsheetSecondaryTabs({
               background: '#f8fafc',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+            <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
               1. Procurement and Delivery Performance
             </h3>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+            <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
               PCC milk component only — contracted vs actual. PM/CM = packs ÷ 5; SM = packs ÷
               5.5555555556. Paid = sum of payment entries.
             </div>
@@ -259,12 +251,12 @@ export function ProgramSpreadsheetSecondaryTabs({
             style={{
               width: '100%',
               borderCollapse: 'collapse',
-              fontSize: '0.85rem',
-              fontFamily: 'Arial, sans-serif',
+              fontSize: '0.84rem',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             <thead>
-              <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+              <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                 <th style={{ ...th, textAlign: 'left', width: '62%' }}>Metric</th>
                 <th style={th}>Value</th>
               </tr>
@@ -307,15 +299,7 @@ export function ProgramSpreadsheetSecondaryTabs({
             entitySingular={meta.entitySingular}
             entityPlural={meta.entityPlural}
           />
-          <div
-            style={{
-              background: '#ffffff',
-              borderRadius: 8,
-              border: '1px solid #cbd5e1',
-              overflow: 'hidden',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            }}
-          >
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
             <div
               style={{
                 padding: '0.875rem 1.25rem',
@@ -323,10 +307,10 @@ export function ProgramSpreadsheetSecondaryTabs({
                 background: '#f8fafc',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
                 2. Payment and Implementation Status
               </h3>
-              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
                 Same Status values as the {meta.shortLabel} procurement dropdown.
               </div>
             </div>
@@ -335,11 +319,11 @@ export function ProgramSpreadsheetSecondaryTabs({
                 width: '100%',
                 borderCollapse: 'collapse',
                 fontSize: '0.82rem',
-                fontFamily: 'Arial, sans-serif',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <thead>
-                <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                   <th style={{ ...th, textAlign: 'left' }}>Status</th>
                   <th style={th}>{meta.entityPlural}</th>
                   <th style={th}>Contracted value</th>
@@ -375,30 +359,22 @@ export function ProgramSpreadsheetSecondaryTabs({
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                  <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
-                  <td style={tdR}>{stats.count}</td>
-                  <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                  <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                  <td style={tdR}>{fmtPeso(stats.totalRemainingPay)}</td>
-                  <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                  <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                  <td style={tdR}>{fmtL(stats.totalUndeliveredL)} L</td>
-                  <td style={tdR}>{fmtPeso(stats.totalRemainingContract)}</td>
+                <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
+                  <td style={{ ...tdR, textAlign: 'left', color: 'var(--gold-light)', borderColor: 'rgba(255,255,255,0.14)' }}>TOTAL</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{stats.count}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalContractAmt)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)', color: '#86efac' }}>{fmtPeso(stats.totalPaid)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalRemainingPay)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalContractedL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalDeliveredL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalUndeliveredL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalRemainingContract)}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
 
-          <div
-            style={{
-              background: '#ffffff',
-              borderRadius: 8,
-              border: '1px solid #cbd5e1',
-              overflow: 'hidden',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-            }}
-          >
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
             <div
               style={{
                 padding: '0.875rem 1.25rem',
@@ -406,10 +382,10 @@ export function ProgramSpreadsheetSecondaryTabs({
                 background: '#f8fafc',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
                 {meta.entitySingular} list
               </h3>
-              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
                 Status is the same value encoded on each {meta.entitySingular.toLowerCase()} row.
               </div>
             </div>
@@ -419,11 +395,11 @@ export function ProgramSpreadsheetSecondaryTabs({
                   width: '100%',
                   borderCollapse: 'collapse',
                   fontSize: '0.8rem',
-                  fontFamily: 'Arial, sans-serif',
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 <thead>
-                  <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                  <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                     <th style={{ ...th, textAlign: 'left' }}>{meta.entitySingular}</th>
                     <th style={thC}>Region</th>
                     <th style={{ ...th, textAlign: 'left' }}>Center</th>
@@ -482,15 +458,7 @@ export function ProgramSpreadsheetSecondaryTabs({
       )}
 
       {activeTab === 'senate_region' && (
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: 8,
-            border: '1px solid #cbd5e1',
-            overflow: 'hidden',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div
             style={{
               padding: '0.875rem 1.25rem',
@@ -498,10 +466,10 @@ export function ProgramSpreadsheetSecondaryTabs({
               background: '#f8fafc',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+            <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
               3. Regional Distribution
             </h3>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+            <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
               Contracted vs actual per region. Volume: PM/CM packs ÷ 5; SM packs ÷ 5.5555555556.
               Delivery % uses packs; disbursement % uses payments ÷ contract.
             </div>
@@ -512,11 +480,11 @@ export function ProgramSpreadsheetSecondaryTabs({
                 width: '100%',
                 borderCollapse: 'collapse',
                 fontSize: '0.82rem',
-                fontFamily: 'Arial, sans-serif',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <thead>
-                <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                   <th style={thC}>Region</th>
                   <th style={th}>{meta.entityPlural}</th>
                   <th style={th}>Beneficiaries</th>
@@ -546,17 +514,17 @@ export function ProgramSpreadsheetSecondaryTabs({
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                  <td style={tdC}>TOTAL</td>
-                  <td style={tdR}>{stats.count}</td>
-                  <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
-                  <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                  <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                  <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                  <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                  <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
-                  <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
-                  <td style={tdR}>
+                <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
+                  <td style={{ ...tdC, color: 'var(--gold-light)', borderColor: 'rgba(255,255,255,0.14)' }}>TOTAL</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{stats.count}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{stats.totalBeneficiaries.toLocaleString()}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalContractAmt)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalContractedL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)', color: '#86efac' }}>{fmtPeso(stats.totalPaid)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalDeliveredL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalValueDelivered)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPct(stats.pctDelivered)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtPct(
                       stats.totalContractAmt > 0
                         ? (stats.totalPaid / stats.totalContractAmt) * 100
@@ -571,15 +539,7 @@ export function ProgramSpreadsheetSecondaryTabs({
       )}
 
       {activeTab === 'senate_center' && (
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: 8,
-            border: '1px solid #cbd5e1',
-            overflow: 'hidden',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div
             style={{
               padding: '0.875rem 1.25rem',
@@ -587,10 +547,10 @@ export function ProgramSpreadsheetSecondaryTabs({
               background: '#f8fafc',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+            <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
               4. Center Distribution
             </h3>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+            <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
               Same columns as Regional Distribution, grouped by PCC center.
             </div>
           </div>
@@ -600,11 +560,11 @@ export function ProgramSpreadsheetSecondaryTabs({
                 width: '100%',
                 borderCollapse: 'collapse',
                 fontSize: '0.82rem',
-                fontFamily: 'Arial, sans-serif',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <thead>
-                <tr style={{ background: '#e2e8f0', color: '#1e293b' }}>
+                <tr style={{ background: 'var(--navy)', color: '#ffffff' }}>
                   <th style={{ ...th, textAlign: 'left' }}>Center</th>
                   <th style={th}>{meta.entityPlural}</th>
                   <th style={th}>Beneficiaries</th>
@@ -634,17 +594,17 @@ export function ProgramSpreadsheetSecondaryTabs({
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                  <td style={{ ...tdR, textAlign: 'left' }}>TOTAL</td>
-                  <td style={tdR}>{stats.count}</td>
-                  <td style={tdR}>{stats.totalBeneficiaries.toLocaleString()}</td>
-                  <td style={tdR}>{fmtPeso(stats.totalContractAmt)}</td>
-                  <td style={tdR}>{fmtL(stats.totalContractedL)} L</td>
-                  <td style={tdR}>{fmtPeso(stats.totalPaid)}</td>
-                  <td style={tdR}>{fmtL(stats.totalDeliveredL)} L</td>
-                  <td style={tdR}>{fmtPeso(stats.totalValueDelivered)}</td>
-                  <td style={tdR}>{fmtPct(stats.pctDelivered)}</td>
-                  <td style={tdR}>
+                <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
+                  <td style={{ ...tdR, textAlign: 'left', color: 'var(--gold-light)', borderColor: 'rgba(255,255,255,0.14)' }}>TOTAL</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{stats.count}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{stats.totalBeneficiaries.toLocaleString()}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalContractAmt)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalContractedL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)', color: '#86efac' }}>{fmtPeso(stats.totalPaid)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtL(stats.totalDeliveredL)} L</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPeso(stats.totalValueDelivered)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>{fmtPct(stats.pctDelivered)}</td>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtPct(
                       stats.totalContractAmt > 0
                         ? (stats.totalPaid / stats.totalContractAmt) * 100
@@ -659,15 +619,7 @@ export function ProgramSpreadsheetSecondaryTabs({
       )}
 
       {activeTab === 'senate_delivery' && (
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: 8,
-            border: '1px solid #cbd5e1',
-            overflow: 'hidden',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
-        >
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div
             style={{
               padding: '0.875rem 1.25rem',
@@ -675,10 +627,10 @@ export function ProgramSpreadsheetSecondaryTabs({
               background: '#f8fafc',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+            <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
               5. Contract & Delivery Details
             </h3>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+            <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
               Contract value, volume, delivery progress, and payment status per{' '}
               {meta.entitySingular.toLowerCase()}
             </div>
@@ -689,37 +641,37 @@ export function ProgramSpreadsheetSecondaryTabs({
                 width: '100%',
                 minWidth: 1200,
                 borderCollapse: 'collapse',
-                fontSize: '0.75rem',
-                fontFamily: 'Arial, sans-serif',
+                fontSize: '0.78rem',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <thead>
-                <tr style={{ background: '#1e293b', color: '#fff' }}>
-                  <th style={{ ...thC, color: '#fff', borderColor: '#334155' }}>No.</th>
-                  <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>
+                <tr style={{ background: 'var(--navy)', color: '#fff' }}>
+                  <th style={{ ...thC, color: '#fff' }}>No.</th>
+                  <th style={{ ...th, textAlign: 'left', color: '#fff' }}>
                     {meta.entitySingular}
                   </th>
-                  <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, textAlign: 'left', color: '#fff' }}>
                     Region
                   </th>
-                  <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, textAlign: 'left', color: '#fff' }}>
                     Center
                   </th>
-                  <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Contract Value</th>
-                  <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, color: '#fff' }}>Contract Value</th>
+                  <th style={{ ...th, color: '#fff' }}>
                     Contracted Volume (L)
                   </th>
-                  <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, color: '#fff' }}>
                     Volume Delivered (L)
                   </th>
-                  <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>Amount Paid</th>
-                  <th style={{ ...th, color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, color: '#fff' }}>Amount Paid</th>
+                  <th style={{ ...th, color: '#fff' }}>
                     Delivery Rate %
                   </th>
-                  <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, textAlign: 'left', color: '#fff' }}>
                     Status
                   </th>
-                  <th style={{ ...th, textAlign: 'left', color: '#fff', borderColor: '#334155' }}>
+                  <th style={{ ...th, textAlign: 'left', color: '#fff' }}>
                     Procurement Status
                   </th>
                 </tr>
@@ -758,29 +710,29 @@ export function ProgramSpreadsheetSecondaryTabs({
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
-                  <td style={tdC} colSpan={2}>
+                <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
+                  <td style={{ ...tdC, color: 'var(--gold-light)', borderColor: 'rgba(255,255,255,0.14)' }} colSpan={2}>
                     TOTAL
                   </td>
-                  <td style={tdC} colSpan={2}>
+                  <td style={{ ...tdC, borderColor: 'rgba(255,255,255,0.14)' }} colSpan={2}>
                     {deliveryDetailsRows.filter(r => r.sdoSpan > 0).length} {meta.entityPlural} /{' '}
                     {deliveryDetailsRows.length} rows
                   </td>
-                  <td style={tdR}>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.contractValue, 0))}
                   </td>
-                  <td style={tdR}>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtL(
                       deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0),
                     )}
                   </td>
-                  <td style={tdR}>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtL(deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0))}
                   </td>
-                  <td style={tdR}>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)', color: '#86efac' }}>
                     {fmtPeso(deliveryDetailsRows.reduce((sum, r) => sum + r.amountPaid, 0))}
                   </td>
-                  <td style={tdR}>
+                  <td style={{ ...tdR, borderColor: 'rgba(255,255,255,0.14)' }}>
                     {fmtPct(
                       deliveryDetailsRows.reduce((sum, r) => sum + r.contractedVolumeLiters, 0) > 0
                         ? (deliveryDetailsRows.reduce((sum, r) => sum + r.volumeDelivered, 0) /
@@ -792,7 +744,7 @@ export function ProgramSpreadsheetSecondaryTabs({
                         : 0,
                     )}
                   </td>
-                  <td style={tdC} colSpan={2}>
+                  <td style={{ ...tdC, borderColor: 'rgba(255,255,255,0.14)' }} colSpan={2}>
                     {deliveryDetailsRows.filter(r => r.status === 'Completed').length} Completed /{' '}
                     {deliveryDetailsRows.filter(r => r.status === 'Ongoing').length} Ongoing
                   </td>
@@ -859,8 +811,8 @@ export function ProgramSpreadsheetSecondaryTabs({
           const totalPacksToDeliver = milkRows.reduce((s, x) => s + x.packsToDeliver, 0)
           const totalDelivered = milkRows.reduce((s, x) => s + x.deliveredPacks, 0)
           const totalBalance = milkRows.reduce((s, x) => s + x.balance, 0)
-          const cellBorder = '1px solid #cbd5e1'
-          const hdrBorder = '1px solid #334155'
+          const cellBorder = '1px solid #e2e8f0'
+          const hdrBorder = '1px solid rgba(255,255,255,0.16)'
           const monthOpts = [
             { val: 'ALL', label: 'All Months' },
             { val: '1', label: 'January' },
@@ -879,15 +831,7 @@ export function ProgramSpreadsheetSecondaryTabs({
           const yearOpts = Array.from({ length: 5 }, (_, i) => String(Number(year) - 1 + i))
 
           return (
-            <div
-              style={{
-                background: '#ffffff',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                overflow: 'hidden',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-              }}
-            >
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <div
                 style={{
                   padding: '0.875rem 1.25rem',
@@ -895,10 +839,10 @@ export function ProgramSpreadsheetSecondaryTabs({
                   background: '#f8fafc',
                 }}
               >
-                <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--navy)' }}>
                   Table 1. Milk Procurement Status
                 </h3>
-                <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: 2 }}>
                   Per-{meta.entitySingular.toLowerCase()} delivery schedule, packs contracted, packs
                   delivered, and remaining balance.
                 </div>
@@ -909,11 +853,11 @@ export function ProgramSpreadsheetSecondaryTabs({
                     width: '100%',
                     borderCollapse: 'collapse',
                     fontSize: '0.82rem',
-                    fontFamily: 'Arial, sans-serif',
+                    fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   <thead>
-                    <tr style={{ background: '#1e293b', color: '#fff' }}>
+                    <tr style={{ background: 'var(--navy)', color: '#fff' }}>
                       <th
                         style={{
                           border: hdrBorder,
@@ -1181,26 +1125,26 @@ export function ProgramSpreadsheetSecondaryTabs({
                     )}
                   </tbody>
                   <tfoot>
-                    <tr style={{ background: '#dbeafe', color: '#1e3a8a', fontWeight: 800 }}>
+                    <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
                       <td
                         colSpan={4}
-                        style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'center' }}
+                        style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'center', color: 'var(--gold-light)' }}
                       >
                         TOTAL
                       </td>
                       <td
-                        style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}
+                        style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right' }}
                       >
                         {totalPacksToDeliver.toLocaleString()}
                       </td>
-                      <td style={{ border: '1px solid #93c5fd', padding: '7px 10px' }} />
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px' }} />
                       <td
-                        style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}
+                        style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right', color: '#86efac' }}
                       >
                         {totalDelivered.toLocaleString()}
                       </td>
                       <td
-                        style={{ border: '1px solid #93c5fd', padding: '7px 10px', textAlign: 'right' }}
+                        style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right' }}
                       >
                         {totalBalance.toLocaleString()}
                       </td>
@@ -1319,49 +1263,27 @@ export function ProgramSpreadsheetSecondaryTabs({
           const totalContractAmount = clusterRows.reduce((s, r) => s + r.contractAmount, 0)
 
           return (
-            <div
-              style={{
-                background: '#ffffff',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                overflow: 'hidden',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-              }}
-            >
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <div
                 style={{
-                  padding: '1rem',
+                  padding: '0.85rem 1.15rem',
                   background: '#f8fafc',
-                  borderBottom: '1px solid #cbd5e1',
+                  borderBottom: '1px solid #e2e8f0',
                   display: 'flex',
-                  gap: '1.5rem',
+                  flexWrap: 'wrap',
+                  gap: '1.25rem',
                   alignItems: 'center',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <label
-                    style={{
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
-                      marginRight: '0.5rem',
-                      color: '#475569',
-                    }}
-                  >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>
                     From Month:
                   </label>
                   <select
                     value={mcFromMonth}
                     onChange={e => setMcFromMonth(Number(e.target.value))}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: 6,
-                      border: '1px solid #cbd5e1',
-                      backgroundColor: '#fff',
-                      fontSize: '0.9rem',
-                      color: '#1e293b',
-                      outline: 'none',
-                      cursor: 'pointer',
-                    }}
+                    className="form-input form-input-sm"
+                    style={{ width: 'auto' }}
                   >
                     {ALL_MONTHS.map(m => (
                       <option key={m.val} value={m.val}>
@@ -1370,30 +1292,15 @@ export function ProgramSpreadsheetSecondaryTabs({
                     ))}
                   </select>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <label
-                    style={{
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
-                      marginRight: '0.5rem',
-                      color: '#475569',
-                    }}
-                  >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>
                     To Month:
                   </label>
                   <select
                     value={mcToMonth}
                     onChange={e => setMcToMonth(Number(e.target.value))}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: 6,
-                      border: '1px solid #cbd5e1',
-                      backgroundColor: '#fff',
-                      fontSize: '0.9rem',
-                      color: '#1e293b',
-                      outline: 'none',
-                      cursor: 'pointer',
-                    }}
+                    className="form-input form-input-sm"
+                    style={{ width: 'auto' }}
                   >
                     {ALL_MONTHS.map(m => (
                       <option key={m.val} value={m.val}>
@@ -1405,199 +1312,128 @@ export function ProgramSpreadsheetSecondaryTabs({
               </div>
               <div
                 style={{
-                  background: '#1e3a8a',
+                  background: 'var(--navy)',
                   padding: '1rem',
                   textAlign: 'center',
                   color: '#fff',
+                  borderBottom: '2px solid var(--gold)',
                 }}
               >
                 <h2
                   style={{
                     margin: 0,
-                    fontSize: '1.25rem',
+                    fontSize: '1.15rem',
                     fontWeight: 800,
                     textTransform: 'uppercase',
+                    letterSpacing: '0.02em',
                   }}
                 >
                   MILK FEEDING PROGRAM AS OF {toMonthLabel} {year}
                 </h2>
-              </div>
-              <div
-                style={{
-                  background: '#3b82f6',
-                  padding: '0.5rem',
-                  textAlign: 'center',
-                  color: '#fff',
-                }}
-              >
-                <h3
+                <p
                   style={{
-                    margin: 0,
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
+                    margin: '4px 0 0',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    color: 'var(--gold-light)',
                     textTransform: 'uppercase',
                   }}
                 >
                   {meta.cdpBannerTitle}
-                </h3>
+                </p>
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table
                   style={{
                     width: '100%',
                     borderCollapse: 'collapse',
-                    fontSize: '0.85rem',
-                    fontFamily: 'Arial, sans-serif',
+                    fontSize: '0.84rem',
+                    fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   <thead>
-                    <tr style={{ background: '#e0f2fe', color: '#0369a1' }}>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>CLUSTER</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>REGION</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>BENEFICIARIES</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>NO. OF COOPS</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>RAW MILK USED IN LITERS</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>MILK PACKS</th>
-                      <th style={{ ...thC, borderColor: '#bae6fd' }}>CONTRACT AMOUNT</th>
+                    <tr style={{ background: 'var(--navy-700)', color: '#ffffff' }}>
+                      <th style={thC}>CLUSTER</th>
+                      <th style={thC}>REGION</th>
+                      <th style={thC}>BENEFICIARIES</th>
+                      <th style={thC}>NO. OF COOPS</th>
+                      <th style={thC}>RAW MILK USED IN LITERS</th>
+                      <th style={thC}>MILK PACKS</th>
+                      <th style={thC}>CONTRACT AMOUNT</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {clusterRows.map(r => (
-                      <tr key={r.cluster} style={{ background: '#334155', color: '#fff' }}>
+                    {clusterRows.map((r, i) => (
+                      <tr key={r.cluster} style={{ background: i % 2 === 0 ? '#ffffff' : '#f8fafc', color: '#0f172a' }}>
                         <td
                           style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
+                            border: '1px solid #e2e8f0',
+                            padding: '8px 12px',
                             textAlign: 'left',
                             fontWeight: 700,
-                            background: '#1e3a8a',
+                            color: 'var(--navy)',
                           }}
                         >
                           {r.cluster}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'center', color: '#475569' }}>
                           {r.region}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          {r.beneficiaries > 0 ? r.beneficiaries.toLocaleString() : ''}
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'right' }}>
+                          {r.beneficiaries > 0 ? r.beneficiaries.toLocaleString() : '—'}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          {r.coops > 0 ? r.coops : ''}
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'center' }}>
+                          {r.coops > 0 ? r.coops : '—'}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'right' }}>
                           {r.rawMilkLiters > 0
                             ? r.rawMilkLiters.toLocaleString(undefined, {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 1,
                               })
-                            : ''}
+                            : '—'}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          {r.packs > 0 ? r.packs.toLocaleString() : ''}
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'right', fontWeight: 600 }}>
+                          {r.packs > 0 ? r.packs.toLocaleString() : '—'}
                         </td>
-                        <td
-                          style={{
-                            border: '1px solid #475569',
-                            padding: '8px 10px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          {r.contractAmount > 0 ? fmtPeso(r.contractAmount) : ''}
+                        <td style={{ border: '1px solid #e2e8f0', padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--navy)' }}>
+                          {r.contractAmount > 0 ? fmtPeso(r.contractAmount) : '—'}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ background: '#eab308', color: '#fff', fontWeight: 800 }}>
+                    <tr style={{ background: 'var(--navy-800)', color: '#ffffff', fontWeight: 800, borderTop: '2px solid var(--gold)' }}>
                       <td
                         style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
+                          border: '1px solid rgba(255,255,255,0.14)',
+                          padding: '9px 10px',
                           textAlign: 'right',
+                          color: 'var(--gold-light)',
                         }}
                         colSpan={2}
                       >
                         TOTAL
                       </td>
-                      <td
-                        style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
-                          textAlign: 'center',
-                        }}
-                      >
-                        {totalBeneficiaries > 0 ? totalBeneficiaries.toLocaleString() : ''}
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right' }}>
+                        {totalBeneficiaries > 0 ? totalBeneficiaries.toLocaleString() : '—'}
                       </td>
-                      <td
-                        style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
-                          textAlign: 'center',
-                        }}
-                      >
-                        {totalCoops > 0 ? totalCoops : ''}
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'center' }}>
+                        {totalCoops > 0 ? totalCoops : '—'}
                       </td>
-                      <td
-                        style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
-                          textAlign: 'center',
-                        }}
-                      >
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right' }}>
                         {totalRawMilk > 0
                           ? totalRawMilk.toLocaleString(undefined, {
                               minimumFractionDigits: 0,
                               maximumFractionDigits: 1,
                             })
-                          : ''}
+                          : '—'}
                       </td>
-                      <td
-                        style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
-                          textAlign: 'center',
-                        }}
-                      >
-                        {totalPacks > 0 ? totalPacks.toLocaleString() : ''}
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right' }}>
+                        {totalPacks > 0 ? totalPacks.toLocaleString() : '—'}
                       </td>
-                      <td
-                        style={{
-                          border: '1px solid #ca8a04',
-                          padding: '8px 10px',
-                          textAlign: 'center',
-                        }}
-                      >
-                        {totalContractAmount > 0 ? fmtPeso(totalContractAmount) : ''}
+                      <td style={{ border: '1px solid rgba(255,255,255,0.14)', padding: '9px 10px', textAlign: 'right', color: 'var(--gold-light)' }}>
+                        {totalContractAmount > 0 ? fmtPeso(totalContractAmount) : '—'}
                       </td>
                     </tr>
                   </tfoot>
@@ -1821,7 +1657,7 @@ export function ProgramSpreadsheetSecondaryTabs({
                   style={{
                     width: '100%',
                     borderCollapse: 'collapse',
-                    fontFamily: 'Arial, sans-serif',
+                    fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   <thead>

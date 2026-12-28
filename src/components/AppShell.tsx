@@ -22,10 +22,20 @@ export function AppShell({
     pathname.startsWith('/dashboard/') ||
     pathname === '/pivot-generate' ||
     pathname.startsWith('/pivot-generate/') ||
+    pathname === '/table-generator' ||
+    pathname.startsWith('/table-generator/') ||
     pathname === '/coop-income' ||
     pathname.startsWith('/coop-income/') ||
     pathname === '/reports/sbfp-narrative' ||
-    pathname.startsWith('/reports/sbfp-narrative/')
+    pathname.startsWith('/reports/sbfp-narrative/') ||
+    pathname === '/reports/dswd-narrative' ||
+    pathname.startsWith('/reports/dswd-narrative/') ||
+    pathname === '/reports/lds-narrative' ||
+    pathname.startsWith('/reports/lds-narrative/') ||
+    pathname === '/reports/lgu-narrative' ||
+    pathname.startsWith('/reports/lgu-narrative/') ||
+    pathname === '/reports/others-narrative' ||
+    pathname.startsWith('/reports/others-narrative/')
 
   const isCoopBlockedRoute =
     userRole === 'cooperative' &&

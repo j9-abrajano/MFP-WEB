@@ -40,7 +40,11 @@ h1, h2, h3 {
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--gray-100); }
-::-webkit-scrollbar-thumb { background: var(--navy-600); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-color: #94a3b8 var(--gray-100); }
+}
 
 /* Table styles */
 .data-table {
@@ -1507,6 +1511,7 @@ body {
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
+    scrollbar-color: #94a3b8 var(--gray-100);
     scroll-snap-type: x proximity;
   }
 
@@ -1531,6 +1536,7 @@ body {
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
+    scrollbar-color: #94a3b8 var(--gray-100);
   }
 
   .narrative-report-kpis > div {

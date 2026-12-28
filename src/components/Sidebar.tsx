@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, Database, Users,
   Building2, LogOut, ChevronRight, ChevronDown,
-  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2, Wallet
+  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2, Wallet, Columns3
 } from 'lucide-react'
 import { sbfpEncoderHomePath, monitoringEncoderHomePath } from '@/lib/center-aliases'
 import type { MonitoringProgramId } from '@/lib/monitoring-programs'
@@ -104,6 +104,7 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
   const sbfpHref = userRole === 'encoder' ? sbfpEncoderHomePath(userCenter) : '/sbfp'
   const sbfpActive = pathname === '/sbfp' || pathname.startsWith('/sbfp/')
   const pivotActive = pathname === '/pivot-generate' || pathname.startsWith('/pivot-generate/')
+  const tableGenActive = pathname === '/table-generator' || pathname.startsWith('/table-generator/')
   const coopPortalActive = pathname === '/coop-income'
   const coopTrackerActive = pathname.startsWith('/coop-income/tracker')
   const isCoopUser = userRole === 'cooperative'
@@ -217,6 +218,15 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
           <Table2 size={16} />
           {!isCollapsed && <span>Pivot Generate</span>}
           {pivotActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+        </Link>
+
+        <Link
+          href="/table-generator"
+          className={`sidebar-link ${tableGenActive ? 'active' : ''}`}
+        >
+          <Columns3 size={16} />
+          {!isCollapsed && <span>Table Generator</span>}
+          {tableGenActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
         </Link>
 
         {canViewCoopTracker && (
