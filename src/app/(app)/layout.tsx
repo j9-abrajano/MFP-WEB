@@ -22,7 +22,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <AppShell
+      userId={user.id}
       userRole={profile?.role ?? 'viewer'}
+      userName={profile?.full_name ?? user.email ?? ''}
+      cooperativeName={cooperativeName}
       sidebar={
         <Sidebar
           userRole={profile?.role ?? 'viewer'}

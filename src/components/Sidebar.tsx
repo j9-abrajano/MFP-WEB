@@ -7,8 +7,9 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, Database, Users,
   Building2, LogOut, ChevronRight, ChevronDown,
-  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2, Wallet, Columns3
+  FileBarChart2, BarChart3, BookOpenCheck, HeartHandshake, Church, Milk, Landmark, Layers, Table2, Wallet, Columns3, Briefcase
 } from 'lucide-react'
+import { OPEN_GUIDES_BAG_EVENT } from '@/components/guides/GuidesBag'
 import { sbfpEncoderHomePath, monitoringEncoderHomePath } from '@/lib/center-aliases'
 import type { MonitoringProgramId } from '@/lib/monitoring-programs'
 import { useAsyncFeedback } from '@/components/loading/AsyncFeedback'
@@ -331,6 +332,27 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
 
       {/* User info */}
       <div style={{ padding: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        {userRole !== 'viewer' && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_GUIDES_BAG_EVENT))}
+            className="btn btn-outline"
+            title="Open Guides & Manuals Bag"
+            style={{
+              width: '100%',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              fontSize: '0.8rem',
+              color: '#fbbf24',
+              borderColor: 'rgba(245,166,35,0.35)',
+              background: 'rgba(245,166,35,0.1)',
+              marginBottom: '0.6rem',
+              cursor: 'pointer',
+            }}
+          >
+            <Briefcase size={14} />
+            {!isCollapsed && <span>Guides Bag</span>}
+          </button>
+        )}
         {!isCollapsed && <div style={{
           background: 'rgba(255,255,255,0.05)', borderRadius: 10,
           padding: '0.75rem', marginBottom: '0.75rem'

@@ -4,14 +4,21 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { AsyncFeedbackProvider, AppMainWithLoading } from '@/components/loading/AsyncFeedback'
+import { GuidesBag } from '@/components/guides/GuidesBag'
 
 export function AppShell({
   sidebar,
+  userId,
   userRole,
+  userName,
+  cooperativeName,
   children,
 }: {
   sidebar: React.ReactNode
+  userId?: string
   userRole?: string
+  userName?: string
+  cooperativeName?: string
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -108,6 +115,12 @@ export function AppShell({
             {isCoopBlockedRoute ? null : children}
           </div>
         </AppMainWithLoading>
+        <GuidesBag
+          userId={userId}
+          userRole={userRole}
+          userName={userName}
+          cooperativeName={cooperativeName}
+        />
       </div>
     </AsyncFeedbackProvider>
   )
