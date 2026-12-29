@@ -11,6 +11,7 @@ export default async function DashboardPage(props: {
   const { user, profile } = await getCurrentUser()
   if (!user) redirect('/login')
   if (profile?.role === 'cooperative') redirect('/coop-income')
+  if (profile?.role === 'farmer') redirect('/farmer-income')
 
   const supabase = await createClient()
 

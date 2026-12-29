@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/login')
 
   let cooperativeName = ''
-  if (profile?.role === 'cooperative' && profile.cooperative_id) {
+  if ((profile?.role === 'cooperative' || profile?.role === 'farmer') && profile.cooperative_id) {
     const supabase = await createClient()
     const { data: coop } = await supabase
       .from('cooperatives')

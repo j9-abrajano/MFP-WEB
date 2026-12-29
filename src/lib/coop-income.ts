@@ -801,15 +801,17 @@ export function computePeriodComparison(
 
 export function formatPhp(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) return '—'
-  return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const sign = amount < 0 ? '-' : ''
+  return `${sign}₱${Math.abs(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 export function formatCompactPhp(amount: number): string {
+  const sign = amount < 0 ? '-' : ''
   const abs = Math.abs(amount)
-  if (abs >= 1_000_000_000) return `₱${(amount / 1_000_000_000).toFixed(2)}B`
-  if (abs >= 1_000_000) return `₱${(amount / 1_000_000).toFixed(2)}M`
-  if (abs >= 1_000) return `₱${(amount / 1_000).toFixed(1)}K`
-  return `₱${amount.toFixed(0)}`
+  if (abs >= 1_000_000_000) return `${sign}₱${(abs / 1_000_000_000).toFixed(2)}B`
+  if (abs >= 1_000_000) return `${sign}₱${(abs / 1_000_000).toFixed(2)}M`
+  if (abs >= 1_000) return `${sign}₱${(abs / 1_000).toFixed(1)}K`
+  return `${sign}₱${abs.toFixed(0)}`
 }
 
 export function isMissingTableError(message: string | undefined | null): boolean {

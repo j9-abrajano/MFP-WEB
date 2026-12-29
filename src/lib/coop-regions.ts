@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { mfpCenterAliases, sbfpCenterAliases } from '@/lib/center-aliases'
 import {
   enrichCooperativesWithRegions,
   type CoopOption,
@@ -49,12 +50,58 @@ export async function loadCooperativeRegionLinks(
   return [...sbfpLinks, ...programLinks, ...mfpLinks]
 }
 
+async function queryCenterSupplierIds(
+  client: SupabaseClient,
+  table: 'sbfp_data' | 'mfp_program_procurement' | 'mfp_data',
+  aliases: string[],
+): Promise<string[]> {
+  if (aliases.length === 0) return []
+  try {
+    const rows = await fetchAllRows<{ supplier_id: string | null }>(() =>
+      client
+        .from(table)
+        .select('supplier_id')
+        .in('center', aliases)
+        .not('supplier_id', 'is', null),
+    )
+    return rows
+      .map(r => (r.supplier_id ? String(r.supplier_id).trim() : ''))
+      .filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Returns distinct cooperative UUIDs participating in SDOs/programs belonging
+ * to the given center across sbfp_data, mfp_program_procurement, and mfp_data.
+ * Respects NIZ / NHQ aliases. Returns [] when center is blank.
+ */
+export async function loadCenterParticipatingCoopIds(
+  client: SupabaseClient,
+  center: string | null | undefined,
+): Promise<string[]> {
+  const trimmed = (center || '').trim()
+  if (!trimmed) return []
+
+  const sbfpAliases = sbfpCenterAliases(trimmed)
+  const mfpAliases = mfpCenterAliases(trimmed)
+
+  const [sbfpIds, programIds, mfpIds] = await Promise.all([
+    queryCenterSupplierIds(client, 'sbfp_data', sbfpAliases),
+    queryCenterSupplierIds(client, 'mfp_program_procurement', mfpAliases),
+    queryCenterSupplierIds(client, 'mfp_data', mfpAliases),
+  ])
+
+  return Array.from(new Set([...sbfpIds, ...programIds, ...mfpIds]))
+}
+
 /**
  * Loads cooperatives (all or a single cooperativeId) enriched with all participating
  * regions derived from `cooperatives.region`, `sbfp_data`, `mfp_program_procurement`,
  * and `mfp_data`.
  *
- * When `cooperativeId` is provided (e.g., cooperative user portal), uses `supabaseAdmin`
+ * When `cooperativeId` is provided (e.g., cooperative/farmer portal), uses `supabaseAdmin`
  * strictly scoped to `.eq('supplier_id', cooperativeId)` so the user still sees their
  * own participating regions even if operational tables restrict their role via RLS.
  */
@@ -85,5 +132,54 @@ export async function loadEnrichedCooperatives(
   return {
     cooperatives: enrichCooperativesWithRegions(baseCoops, links),
     error: null,
+  }
+}
+
+/**
+ * Loads cooperatives scoped either to a single cooperativeId (cooperative/farmer)
+ * OR to the cooperatives participating in SDOs belonging to `center` (encoder).
+ * When `center` is supplied (even if empty string), restricts strictly to that
+ * center's participating cooperatives — returning [] if the center is unassigned
+ * or has no participating suppliers.
+ */
+export async function loadScopedEnrichedCooperatives(
+  supabase: SupabaseClient,
+  scope: { cooperativeId?: string; center?: string | null; isCenterScoped?: boolean },
+): Promise<{ cooperatives: CoopOption[]; allowedCoopIds: string[] | null; error: string | null }> {
+  if (scope.cooperativeId) {
+    const res = await loadEnrichedCooperatives(supabase, scope.cooperativeId)
+    return {
+      cooperatives: res.cooperatives,
+      allowedCoopIds: [scope.cooperativeId],
+      error: res.error,
+    }
+  }
+
+  if (scope.isCenterScoped) {
+    const center = (scope.center || '').trim()
+    if (!center) {
+      return { cooperatives: [], allowedCoopIds: [], error: null }
+    }
+    const allowedIds = await loadCenterParticipatingCoopIds(supabaseAdmin, center)
+    if (allowedIds.length === 0) {
+      return { cooperatives: [], allowedCoopIds: [], error: null }
+    }
+    const res = await loadEnrichedCooperatives(supabase)
+    if (res.error) {
+      return { cooperatives: [], allowedCoopIds: allowedIds, error: res.error }
+    }
+    const allowedSet = new Set(allowedIds)
+    return {
+      cooperatives: res.cooperatives.filter(c => allowedSet.has(c.id)),
+      allowedCoopIds: allowedIds,
+      error: null,
+    }
+  }
+
+  const res = await loadEnrichedCooperatives(supabase)
+  return {
+    cooperatives: res.cooperatives,
+    allowedCoopIds: null,
+    error: res.error,
   }
 }

@@ -2,6 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { REPORT_MIN_YEAR } from '@/lib/app-years'
 import type { UserProfile } from '@/lib/auth-session'
 import { centerDisplayLabel, mfpCenterAliases, sbfpCenterAliases } from '@/lib/center-aliases'
+import { loadScopedEnrichedCooperatives } from '@/lib/coop-regions'
+import {
+  buildFarmerMonthlyRecords,
+  isMissingFarmerIncomeTableError,
+  normalizeFarmerIncomeRow,
+  type FarmerIncomeEntry,
+  type FarmerProfile,
+} from '@/lib/farmer-income'
 import {
   PROGRAM_PROCUREMENT_ENCODER_COLUMNS,
   SBFP_DATA_ENCODER_COLUMNS,
@@ -179,6 +187,83 @@ export async function loadPivotRecords(
           }
         })
 
+      return { records, scopedCenter, error: null }
+    }
+
+    if (options.source === 'farmer_income') {
+      if (profile.role !== 'super_admin' && profile.role !== 'encoder') {
+        return {
+          records: [],
+          scopedCenter: null,
+          error: 'Farmer / Coop MFP Income is available to Super Admin and Center users only.',
+        }
+      }
+
+      const { cooperatives, allowedCoopIds } = await loadScopedEnrichedCooperatives(
+        supabase,
+        isEncoder ? { isCenterScoped: true, center: rawCenter } : {},
+      )
+      if (isEncoder && (!allowedCoopIds || allowedCoopIds.length === 0)) {
+        return { records: [], scopedCenter, error: null }
+      }
+
+      let farmers: FarmerProfile[] = []
+      let rawEntries: FarmerIncomeEntry[] = []
+      try {
+        const [farmerRows, entryRows] = await Promise.all([
+          fetchAllRows<FarmerProfile>(() => {
+            let q = supabase
+              .from('coop_farmers')
+              .select('id,cooperative_id,user_id,full_name,email,default_lactating_cows,is_active,created_by,created_at,updated_at')
+              .order('full_name', { ascending: true })
+            if (allowedCoopIds) q = q.in('cooperative_id', allowedCoopIds)
+            return q
+          }),
+          fetchAllRows<FarmerIncomeEntry>(() => {
+            let q = supabase
+              .from('farmer_income_entries')
+              .select(
+                'id,cooperative_id,farmer_id,entry_scope,week_start,week_end,year,quarter,month,week_number,lactating_cows,milk_volume_liters,price_per_liter,cost_feeds_forage,cost_biologics,cost_labor,cost_other,gross_income,total_costs,net_income,remarks,submitted_by,updated_by,created_at,updated_at,coop_farmers(id,full_name,is_active)',
+              )
+              .order('year', { ascending: false })
+              .order('month', { ascending: false })
+            if (allowedCoopIds) q = q.in('cooperative_id', allowedCoopIds)
+            return q
+          }),
+        ])
+        farmers = farmerRows
+        rawEntries = entryRows.map(r => normalizeFarmerIncomeRow(r as unknown as Record<string, unknown>))
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to load farmer income.'
+        return {
+          records: [],
+          scopedCenter,
+          error: isMissingFarmerIncomeTableError(msg)
+            ? 'Run supabase/migrations/20261229140000_farmer_coop_income_hierarchy.sql in Supabase first.'
+            : msg,
+        }
+      }
+
+      const monthly = buildFarmerMonthlyRecords(rawEntries, farmers, cooperatives)
+      const records: PivotRecord[] = monthly.map(r => ({
+        month_year: r.monthYearLabel,
+        year: r.year,
+        quarter: `Q${r.quarter}`,
+        region: r.regions.join(', '),
+        cooperative_name: r.cooperativeName,
+        farmer_name: r.farmerName,
+        source_label: r.sourceKind === 'monthly_override' ? 'Coop Monthly' : 'From Weekly',
+        lactating_cows: r.lactatingCows,
+        milk_volume_liters: r.milkVolumeLiters,
+        price_per_liter: r.pricePerLiter,
+        gross_income: r.grossIncome,
+        cost_feeds_forage: r.costFeedsForage,
+        cost_biologics: r.costBiologics,
+        cost_labor: r.costLabor,
+        cost_other: r.costOther,
+        total_costs: r.totalCosts,
+        net_income: r.netIncome,
+      }))
       return { records, scopedCenter, error: null }
     }
 

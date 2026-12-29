@@ -51,7 +51,7 @@ export function UserModal({
     setLoading(true)
     setError('')
 
-    if (form.role === 'cooperative' && !form.cooperative_id) {
+    if ((form.role === 'cooperative' || form.role === 'farmer') && !form.cooperative_id) {
       setError('Please select a Cooperative for this account.')
       setLoading(false)
       return
@@ -88,13 +88,13 @@ export function UserModal({
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
             <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '0.25rem' }}>Email Address {user && '(Cannot change)'}</label>
-            <input type="email" required disabled={!!user} className="form-input" style={{ width: '100%' }} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+            <input type="email" required disabled={!!user} autoComplete="off" className="form-input" style={{ width: '100%' }} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
           </div>
 
           {!user && (
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '0.25rem' }}>Password</label>
-              <input type="password" required minLength={6} className="form-input" style={{ width: '100%' }} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+              <input type="password" required minLength={6} autoComplete="new-password" className="form-input" style={{ width: '100%' }} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
             </div>
           )}
 
@@ -113,7 +113,8 @@ export function UserModal({
             >
               <option value="viewer">Viewer (Read-only)</option>
               <option value="encoder">Encoder (Write access to center)</option>
-              <option value="cooperative">Cooperative (Weekly income reporting)</option>
+              <option value="cooperative">Cooperative (Manage farmers &amp; coop dashboard)</option>
+              <option value="farmer">Farmer (Weekly MFP income input)</option>
               <option value="super_admin">Super Admin (Full access)</option>
             </select>
           </div>
@@ -128,7 +129,7 @@ export function UserModal({
             </div>
           )}
 
-          {form.role === 'cooperative' && (
+          {(form.role === 'cooperative' || form.role === 'farmer') && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
                 Assigned Cooperative <span style={{ color: '#dc2626' }}>*</span>
@@ -148,14 +149,22 @@ export function UserModal({
                 onChange={e => setForm({ ...form, cooperative_id: e.target.value })}
               >
                 <option value="">— Select Cooperative —</option>
-                {filteredCoops.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}{c.short_name ? ` (${c.short_name})` : ''}{c.region ? ` — ${c.region}` : ''}
-                  </option>
-                ))}
+                {filteredCoops.map(c => {
+                  const hasShortInName =
+                    Boolean(c.short_name) &&
+                    c.name.toLowerCase().includes(c.short_name!.trim().toLowerCase())
+                  const label = `${c.name}${c.short_name && !hasShortInName ? ` (${c.short_name})` : ''}${c.region ? ` — ${c.region}` : ''}`
+                  return (
+                    <option key={c.id} value={c.id}>
+                      {label}
+                    </option>
+                  )
+                })}
               </select>
               <p style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                This user will only have access to their cooperative&apos;s Weekly Income portal.
+                {form.role === 'farmer'
+                  ? 'This farmer will only have access to their personal weekly MFP income portal.'
+                  : 'This cooperative can manage its farmers and view its dedicated income dashboard.'}
               </p>
             </div>
           )}

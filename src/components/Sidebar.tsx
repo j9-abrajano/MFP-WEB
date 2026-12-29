@@ -106,8 +106,11 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
   const pivotActive = pathname === '/pivot-generate' || pathname.startsWith('/pivot-generate/')
   const tableGenActive = pathname === '/table-generator' || pathname.startsWith('/table-generator/')
   const coopPortalActive = pathname === '/coop-income'
+  const coopFarmersActive = pathname === '/coop-income/farmers' || pathname.startsWith('/coop-income/farmers/')
+  const farmerPortalActive = pathname === '/farmer-income' || pathname.startsWith('/farmer-income/')
   const coopTrackerActive = pathname.startsWith('/coop-income/tracker')
   const isCoopUser = userRole === 'cooperative'
+  const isFarmerUser = userRole === 'farmer'
   const canViewCoopTracker = userRole === 'super_admin' || userRole === 'encoder'
 
   const visibleMonitoringItems = monitoringNavItems.map(item => ({
@@ -147,15 +150,34 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: '1rem 0' }}>
-        {isCoopUser ? (
+        {isFarmerUser ? (
           <Link
-            href="/coop-income"
-            className={`sidebar-link ${coopPortalActive ? 'active' : ''}`}
+            href="/farmer-income"
+            className={`sidebar-link ${farmerPortalActive ? 'active' : ''}`}
           >
             <Wallet size={16} />
-            {!isCollapsed && <span>Weekly Income</span>}
-            {coopPortalActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+            {!isCollapsed && <span>My Weekly Income</span>}
+            {farmerPortalActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
           </Link>
+        ) : isCoopUser ? (
+          <>
+            <Link
+              href="/coop-income"
+              className={`sidebar-link ${coopPortalActive ? 'active' : ''}`}
+            >
+              <LayoutDashboard size={16} />
+              {!isCollapsed && <span>Coop Dashboard</span>}
+              {coopPortalActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+            </Link>
+            <Link
+              href="/coop-income/farmers"
+              className={`sidebar-link ${coopFarmersActive ? 'active' : ''}`}
+            >
+              <Users size={16} />
+              {!isCollapsed && <span>My Farmers</span>}
+              {coopFarmersActive && !isCollapsed && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+            </Link>
+          </>
         ) : (
         <>
         {visibleItems.map(item => {
@@ -317,8 +339,8 @@ export default function Sidebar({ userRole, userCenter, userName, cooperativeNam
             {userName || 'User'}
           </div>
           <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>
-            {isCoopUser && cooperativeName && <span style={{ color: 'var(--gold)' }}>{cooperativeName} · </span>}
-            {!isCoopUser && userCenter && <span style={{ color: 'var(--gold)' }}>{userCenter} · </span>}
+            {(isCoopUser || isFarmerUser) && cooperativeName && <span style={{ color: 'var(--gold)' }}>{cooperativeName} · </span>}
+            {!isCoopUser && !isFarmerUser && userCenter && <span style={{ color: 'var(--gold)' }}>{userCenter} · </span>}
             {userRole?.replace('_', ' ')}
           </div>
         </div>}

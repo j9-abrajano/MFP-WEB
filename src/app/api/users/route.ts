@@ -14,9 +14,10 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { email, password, full_name, role, center, cooperative_id } = body
 
-    if (role === 'cooperative' && (!cooperative_id || !String(cooperative_id).trim())) {
+    const isCoopScopedRole = role === 'cooperative' || role === 'farmer'
+    if (isCoopScopedRole && (!cooperative_id || !String(cooperative_id).trim())) {
       return NextResponse.json(
-        { error: 'Please select a Cooperative for cooperative accounts.' },
+        { error: 'Please select a Cooperative for cooperative and farmer accounts.' },
         { status: 400 },
       )
     }
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     if (authError) return NextResponse.json({ error: authError.message }, { status: 400 })
 
     const newUserId = authData.user.id
+    const targetCoopId = isCoopScopedRole ? String(cooperative_id).trim() : null
 
     // 2. Insert into profiles
     const { error: profileError } = await supabaseAdmin.from('profiles').insert({
@@ -38,14 +40,33 @@ export async function POST(request: Request) {
       email,
       full_name,
       role,
-      center: role === 'cooperative' ? null : (center || null),
-      cooperative_id: role === 'cooperative' ? String(cooperative_id).trim() : null,
+      center: isCoopScopedRole ? null : (center || null),
+      cooperative_id: targetCoopId,
     })
 
     if (profileError) {
       // Rollback auth user
       await supabaseAdmin.auth.admin.deleteUser(newUserId)
       return NextResponse.json({ error: profileError.message }, { status: 400 })
+    }
+
+    // 3. Auto-link/create coop_farmers record when creating a 'farmer' account
+    if (role === 'farmer' && targetCoopId) {
+      const { error: farmerErr } = await supabaseAdmin.from('coop_farmers').insert({
+        cooperative_id: targetCoopId,
+        user_id: newUserId,
+        full_name: String(full_name || email).trim(),
+        email: String(email).trim().toLowerCase(),
+        default_lactating_cows: 0,
+        is_active: true,
+        created_by: user.id,
+      })
+      // Ignore missing-table error if migration hasn't been executed yet
+      if (farmerErr && !farmerErr.message.toLowerCase().includes('coop_farmers')) {
+        await supabaseAdmin.from('profiles').delete().eq('id', newUserId)
+        await supabaseAdmin.auth.admin.deleteUser(newUserId)
+        return NextResponse.json({ error: farmerErr.message }, { status: 400 })
+      }
     }
 
     return NextResponse.json({ success: true, user: authData.user })

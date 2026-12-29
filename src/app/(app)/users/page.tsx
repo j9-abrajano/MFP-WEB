@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Edit2, Trash2 } from 'lucide-react'
+import { Plus, Edit2, Trash2, Building2 } from 'lucide-react'
 import { UserModal } from './UserModal'
+import { CooperativeModal } from '@/components/cooperatives/CooperativeModal'
 import { createClient } from '@/lib/supabase/client'
 import type { CoopOption } from '@/lib/coop-income'
 
@@ -22,6 +23,8 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [modalUser, setModalUser] = useState<ProfileRow | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isCoopModalOpen, setIsCoopModalOpen] = useState(false)
+  const [coopNotice, setCoopNotice] = useState('')
   const supabase = useMemo(() => createClient(), [])
 
   const fetchUsers = useCallback(async () => {
@@ -63,6 +66,7 @@ export default function UsersPage() {
     if (role === 'super_admin') return { background: '#fef2f2', color: '#ef4444' }
     if (role === 'encoder') return { background: '#eff6ff', color: '#3b82f6' }
     if (role === 'cooperative') return { background: '#dcfce7', color: '#15803d' }
+    if (role === 'farmer') return { background: '#ede9fe', color: '#6d28d9' }
     return { background: '#f1f5f9', color: '#64748b' }
   }
 
@@ -73,10 +77,37 @@ export default function UsersPage() {
           <h1 className="page-title">User Management</h1>
           <p className="page-subtitle">Manage system access, roles, center assignments, and cooperative accounts</p>
         </div>
-        <button className="btn btn-gold" onClick={() => { setModalUser(null); setIsModalOpen(true) }}>
-          <Plus size={16} /> Add New User
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ borderColor: 'var(--navy)', color: 'var(--navy)', fontWeight: 700 }}
+            onClick={() => { setCoopNotice(''); setIsCoopModalOpen(true) }}
+          >
+            <Building2 size={15} /> Add Cooperative
+          </button>
+          <button className="btn btn-gold" onClick={() => { setModalUser(null); setIsModalOpen(true) }}>
+            <Plus size={16} /> Add New User
+          </button>
+        </div>
       </div>
+
+      {coopNotice && (
+        <div
+          style={{
+            marginBottom: '0.85rem',
+            padding: '0.6rem 0.9rem',
+            borderRadius: 8,
+            background: '#dcfce7',
+            border: '1px solid #86efac',
+            color: '#15803d',
+            fontSize: '0.82rem',
+            fontWeight: 600,
+          }}
+        >
+          {coopNotice}
+        </div>
+      )}
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="data-table" style={{ width: '100%' }}>
@@ -116,7 +147,7 @@ export default function UsersPage() {
                       </span>
                     </td>
                     <td style={{ padding: '1rem', fontSize: '0.875rem', color: '#475569', fontWeight: 600, textAlign: 'left' }}>
-                      {u.role === 'cooperative' ? (
+                      {u.role === 'cooperative' || u.role === 'farmer' ? (
                         coop ? (
                           <span>{coop.short_name || coop.name}</span>
                         ) : (
@@ -152,6 +183,23 @@ export default function UsersPage() {
           cooperatives={cooperatives}
           onClose={() => setIsModalOpen(false)}
           onSuccess={() => { setIsModalOpen(false); void fetchUsers() }}
+        />
+      )}
+
+      {isCoopModalOpen && (
+        <CooperativeModal
+          onClose={() => setIsCoopModalOpen(false)}
+          onSaved={(saved, loginCreated, warning) => {
+            setIsCoopModalOpen(false)
+            setCoopNotice(
+              warning
+                ? warning
+                : loginCreated
+                ? `Added cooperative "${saved.name}" and created its portal login account.`
+                : `Added cooperative "${saved.name}".`,
+            )
+            void fetchUsers()
+          }}
         />
       )}
     </div>

@@ -82,7 +82,7 @@ export function formatTableCell(
   if (format === 'currency') {
     const n = typeof value === 'number' ? value : Number(value)
     return Number.isFinite(n)
-      ? `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      ? `${n < 0 ? '-' : ''}₱${Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       : String(value)
   }
   if (format === 'percent') {

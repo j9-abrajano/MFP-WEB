@@ -620,7 +620,7 @@ export function formatPivotValue(
     case 'integer':
       return Math.round(value).toLocaleString('en-PH')
     case 'currency':
-      return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      return `${value < 0 ? '-' : ''}₱${Math.abs(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     case 'decimal':
       return value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     case 'percent':

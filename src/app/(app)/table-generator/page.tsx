@@ -13,6 +13,7 @@ export default async function TableGeneratorPage({
   const { user, profile } = await getCurrentUser()
   if (!user) redirect('/login')
   if (profile?.role === 'cooperative') redirect('/coop-income')
+  if (profile?.role === 'farmer') redirect('/farmer-income')
 
   if (!profile) {
     return (

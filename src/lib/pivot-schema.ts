@@ -8,6 +8,7 @@ export type PivotSourceId =
   | 'lgu'
   | 'others'
   | 'all_programs'
+  | 'farmer_income'
 
 export type PivotSourceDef = {
   id: PivotSourceId
@@ -319,6 +320,67 @@ export const PIVOT_SOURCES: Record<PivotSourceId, PivotSourceDef> = {
     defaultConfig: programDefault(false),
     presets: makeProgramPresets(false),
   },
+  farmer_income: {
+    id: 'farmer_income',
+    label: 'Farmer / Coop MFP Income',
+    shortLabel: 'Farmer Income',
+    description: 'Monthly accumulated farmer MFP income, costs, and net income',
+    fields: [
+      { id: 'month_year', label: 'Month and Year', group: 'Period', type: 'dimension' },
+      { id: 'year', label: 'Year', group: 'Period', type: 'dimension' },
+      { id: 'quarter', label: 'Quarter', group: 'Period', type: 'dimension' },
+      { id: 'region', label: 'Region', group: 'Cooperative', type: 'dimension' },
+      { id: 'cooperative_name', label: 'Name of Cooperative/Enterprise', group: 'Cooperative', type: 'dimension' },
+      { id: 'farmer_name', label: 'Name of Farmer', group: 'Farmer', type: 'dimension' },
+      { id: 'source_label', label: 'Data Source', group: 'Tracking', type: 'dimension' },
+      { id: 'lactating_cows', label: 'No. of lactating cows', group: 'Production', type: 'number', format: 'integer', defaultAgg: 'sum' },
+      { id: 'milk_volume_liters', label: 'Volume of Milk Delivered (L)', group: 'Production', type: 'number', format: 'decimal', defaultAgg: 'sum' },
+      { id: 'price_per_liter', label: 'Price/L', group: 'Revenue', type: 'number', format: 'currency', defaultAgg: 'avg' },
+      { id: 'gross_income', label: 'Gross Income', group: 'Revenue', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'cost_feeds_forage', label: 'Cost of Feeds/Forage', group: 'Costs', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'cost_biologics', label: 'Cost of Biologics', group: 'Costs', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'cost_labor', label: 'Cost of Labor', group: 'Costs', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'cost_other', label: 'Other Costs', group: 'Costs', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'total_costs', label: 'Total Costs', group: 'Costs', type: 'number', format: 'currency', defaultAgg: 'sum' },
+      { id: 'net_income', label: 'Net Income', group: 'Profitability', type: 'number', format: 'currency', defaultAgg: 'sum' },
+    ],
+    defaultConfig: baseConfig({
+      rows: ['cooperative_name'],
+      cols: ['month_year'],
+      values: [{ id: 'v1', field: 'net_income', agg: 'sum' }],
+      showAs: 'normal',
+    }),
+    presets: [
+      {
+        id: 'net_by_coop_month',
+        label: 'Net Income: Coop × Month',
+        config: baseConfig({
+          rows: ['cooperative_name'],
+          cols: ['month_year'],
+          values: [{ id: 'v1', field: 'net_income', agg: 'sum' }],
+          showAs: 'normal',
+        }),
+      },
+      {
+        id: 'cost_breakdown_by_coop',
+        label: 'Costs & Profit by Coop',
+        config: baseConfig({
+          rows: ['cooperative_name'],
+          cols: [],
+          values: [
+            { id: 'v1', field: 'gross_income', agg: 'sum' },
+            { id: 'v2', field: 'cost_feeds_forage', agg: 'sum' },
+            { id: 'v3', field: 'cost_biologics', agg: 'sum' },
+            { id: 'v4', field: 'cost_labor', agg: 'sum' },
+            { id: 'v5', field: 'cost_other', agg: 'sum' },
+            { id: 'v6', field: 'total_costs', agg: 'sum' },
+            { id: 'v7', field: 'net_income', agg: 'sum' },
+          ],
+          showAs: 'normal',
+        }),
+      },
+    ],
+  },
 }
 
 export const PIVOT_SOURCE_LIST: PivotSourceDef[] = [
@@ -329,6 +391,7 @@ export const PIVOT_SOURCE_LIST: PivotSourceDef[] = [
   PIVOT_SOURCES.lds,
   PIVOT_SOURCES.lgu,
   PIVOT_SOURCES.others,
+  PIVOT_SOURCES.farmer_income,
 ]
 
 export function parsePivotSource(value: string | undefined | null): PivotSourceId {

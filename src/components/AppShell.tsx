@@ -26,6 +26,8 @@ export function AppShell({
     pathname.startsWith('/table-generator/') ||
     pathname === '/coop-income' ||
     pathname.startsWith('/coop-income/') ||
+    pathname === '/farmer-income' ||
+    pathname.startsWith('/farmer-income/') ||
     pathname === '/reports/sbfp-narrative' ||
     pathname.startsWith('/reports/sbfp-narrative/') ||
     pathname === '/reports/dswd-narrative' ||
@@ -37,15 +39,19 @@ export function AppShell({
     pathname === '/reports/others-narrative' ||
     pathname.startsWith('/reports/others-narrative/')
 
-  const isCoopBlockedRoute =
-    userRole === 'cooperative' &&
-    pathname !== '/coop-income'
+  const isCoopAllowedRoute =
+    pathname === '/coop-income' || pathname === '/coop-income/farmers' || pathname.startsWith('/coop-income/farmers/')
+  const isCoopBlockedRoute = userRole === 'cooperative' && !isCoopAllowedRoute
+  const isFarmerBlockedRoute =
+    userRole === 'farmer' && pathname !== '/farmer-income' && !pathname.startsWith('/farmer-income/')
 
   useEffect(() => {
     if (isCoopBlockedRoute) {
       router.replace('/coop-income')
+    } else if (isFarmerBlockedRoute) {
+      router.replace('/farmer-income')
     }
-  }, [isCoopBlockedRoute, router])
+  }, [isCoopBlockedRoute, isFarmerBlockedRoute, router])
 
   useEffect(() => {
     if (!mobileSidebarOpen) return

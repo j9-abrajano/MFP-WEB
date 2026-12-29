@@ -114,12 +114,14 @@ type XlsxStyleModule = {
 export function PivotGenerateWorkspace({
   source,
   includeHistorical,
+  allowFarmerIncome = false,
   records,
   scopedCenter,
   loadError,
 }: {
   source: PivotSourceId
   includeHistorical: boolean
+  allowFarmerIncome?: boolean
   records: PivotRecord[]
   scopedCenter: string | null
   loadError: string | null
@@ -365,7 +367,7 @@ export function PivotGenerateWorkspace({
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', marginRight: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Data Source:
           </span>
-          {PIVOT_SOURCE_LIST.map(src => {
+          {PIVOT_SOURCE_LIST.filter(src => src.id !== 'farmer_income' || allowFarmerIncome).map(src => {
             const active = src.id === source
             return (
               <button

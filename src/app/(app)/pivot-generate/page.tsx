@@ -13,6 +13,7 @@ export default async function PivotGeneratePage({
   const { user, profile } = await getCurrentUser()
   if (!user) redirect('/login')
   if (profile?.role === 'cooperative') redirect('/coop-income')
+  if (profile?.role === 'farmer') redirect('/farmer-income')
 
   if (!profile) {
     return (
@@ -26,7 +27,9 @@ export default async function PivotGeneratePage({
   }
 
   const params = await searchParams
-  const source = parsePivotSource(params.source)
+  const allowFarmerIncome = profile.role === 'super_admin' || profile.role === 'encoder'
+  const rawSource = parsePivotSource(params.source)
+  const source = rawSource === 'farmer_income' && !allowFarmerIncome ? 'mfp' : rawSource
   const includeHistorical = params.history === '1' && source === 'mfp'
 
   const supabase = await createClient()
@@ -40,6 +43,7 @@ export default async function PivotGeneratePage({
       key={source}
       source={source}
       includeHistorical={includeHistorical}
+      allowFarmerIncome={allowFarmerIncome}
       records={records}
       scopedCenter={scopedCenter}
       loadError={error}
